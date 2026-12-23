@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Benchline lab notebook</title>
+<meta name="claude:search" content="A shared electronic lab notebook for research teams. Scientists create notebooks and dated entries (with an experiment report template: introduction, materials and methods, raw results, results, discussion and conclusion) with text, data tables and checklists, edit them together live, see who is editing which cell, attach images and files, keep a shared library of protocols, safety data sheets and SOPs linked from entries, give people owner, editor, reviewer or spectator roles, list notebook members, sign and witness entries, and follow an activity log. Clean minimal design in white, black and bright yellow, similar to an ELN such as LabArchives or eLabJournal.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f2f2f2);--grey:light-dark(#6b6b6b,#9a9a9a);--line:light-dark(#e4e4e4,#262626);--soft:light-dark(#f5f5f5,#171717);--acc:#FFCD00;--danger:#C00A35;--ok:light-dark(#0a7a3d,#3fcf7a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--ink);background:var(--bg);padding:8px 14px;min-height:40px;border-radius:2px;font-weight:600}
+button:hover{background:var(--ink);color:var(--bg)}
+button.red{background:var(--acc);border-color:var(--acc);color:#111}
+button.red:hover{background:#111;border-color:#111;color:var(--acc)}
+button.ghost{border-color:transparent;font-weight:500}
+button.ghost:hover{background:var(--soft);color:var(--ink)}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px;box-shadow:0 0 0 5px var(--acc)}
+.muted{color:var(--grey)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;align-items:center;gap:16px;padding:10px 20px;border-top:6px solid var(--ink);border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5}
+.brand{font-weight:800;font-stretch:112%;font-size:22px;letter-spacing:-.01em;display:flex;align-items:center;gap:8px}
+.brand i{display:inline-block;width:12px;height:12px;background:var(--acc)}
+.top .sp{flex:1}
+#sync{font-size:13px}
+#peers{display:flex;align-items:center}
+#peers .av{width:30px;height:30px;border-radius:50%;border:2px solid var(--bg);margin-left:-6px;object-fit:cover;outline:2px solid transparent}
+#menu{display:none}
+@media(max-width:820px){#menu{display:inline-block}}
+</style>
+<header class="top">
+  <button id="menu" class="ghost" aria-label="Show notebooks">☰</button>
+  <div class="brand"><i></i>Benchline</div>
+  <div class="sp"></div>
+  <span id="sync" class="muted">Connecting…</span>
+  <div id="peers" aria-label="People here now"></div>
+</header>
+
+<style>
+.shell{display:grid;grid-template-columns:300px minmax(0,1fr);min-height:calc(100vh - 62px)}
+.side{border-right:1px solid var(--line);padding:18px 16px;display:flex;flex-direction:column;gap:14px;background:var(--bg)}
+.side input{width:100%;padding:10px 12px;border:1px solid var(--line);background:var(--soft);border-radius:2px;font-size:16px}
+.side h2{font-size:13px;font-weight:700;margin:6px 0 0;color:var(--grey)}
+.nb{border-top:2px solid var(--ink);padding-top:8px}
+.nb-h{display:flex;align-items:center;gap:6px}
+.nb-h b{flex:1;font-size:17px;font-weight:700}
+.nb-h button{min-height:32px;padding:2px 8px}
+.ent{display:block;width:100%;text-align:left;border:0;border-left:3px solid transparent;padding:7px 10px;min-height:44px;font-weight:500;border-radius:0}
+.ent small{display:block;color:var(--grey);font-size:13px}
+.ent.on{border-left-color:var(--acc);background:var(--soft)}
+.ent:hover{background:var(--soft);color:var(--ink)}
+.ent .sg{color:var(--ok);font-size:13px}
+@media(max-width:820px){.shell{grid-template-columns:minmax(0,1fr)}.side{display:none;position:fixed;inset:62px 0 0 0;z-index:4;overflow:auto}.side.open{display:flex}}
+</style>
+<div class="shell">
+<aside class="side" id="side">
+  <label class="sr" for="q">Search entries</label>
+  <input id="q" type="search" placeholder="Search entries, tags, people">
+  <div class="role" id="role"><span>You are</span><b id="roleName">…</b><button class="ghost" id="roleHelp">Roles</button></div>
+  <button id="newNb" class="red">New notebook</button>
+  <label class="filter"><input type="checkbox" id="mine"> Only notebooks I'm a member of</label>
+  <div id="tree"></div>
+  <div id="lib"></div>
+  <p class="muted" style="font-size:13px;margin:auto 0 0">Only people this page is shared with can open it. The owner sets each person's role with the Share button at the top of the page.</p>
+</aside>
+
+<style>
+main{padding:28px clamp(16px,4vw,48px) 80px;max-width:1240px}
+.head{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 28px;border-bottom:1px solid var(--line);padding-bottom:20px}
+.day{font-weight:800;font-stretch:112%;font-size:clamp(56px,9vw,96px);line-height:.85;color:var(--ink)}
+.day span{box-shadow:inset 0 -.22em var(--acc)}
+.day small{display:block;font-size:14px;line-height:1.4;color:var(--grey);font-weight:600;font-stretch:100%;margin-top:6px}
+#title{font-size:clamp(28px,4vw,44px);font-weight:800;line-height:1.08;border:0;background:none;width:100%;padding:0;letter-spacing:-.01em}
+.meta{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-top:10px;font-size:15px}
+.meta input{border:1px solid var(--line);background:var(--soft);padding:6px 8px;border-radius:2px;font-size:16px}
+.pill{font-size:13px;font-weight:700;padding:3px 8px;border:1px solid currentColor;border-radius:2px}
+.pill.signed{color:var(--ok)}.pill.draft{color:var(--grey)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 8px}
+.banner{padding:10px 14px;background:var(--soft);border-left:6px solid var(--acc);margin:14px 0;font-size:15px}
+.empty{padding:60px 0;max-width:560px}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(20px,4vw,56px);align-items:center;margin:-28px calc(-1*clamp(16px,4vw,48px)) 0;padding:clamp(36px,6vw,72px) clamp(16px,4vw,48px);background:var(--acc);color:#111}
+.hero h1{font-size:clamp(40px,6vw,68px);line-height:1;font-weight:800;font-stretch:112%;letter-spacing:-.02em;margin:0 0 16px}
+.hero p{font-size:18px;max-width:46ch;margin:0 0 22px}
+.hero button{background:#111;color:var(--acc);border-color:#111}
+.hero button:hover{background:#fff;color:#111}
+.hero svg{width:100%;height:auto;display:block}
+.feats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;padding:36px 0}
+.feats b{display:block;font-size:44px;font-weight:800;font-stretch:112%;line-height:1;box-shadow:inset 0 -.2em var(--acc);width:max-content;margin-bottom:10px}
+.feats h3{margin:0 0 4px;font-size:18px}.feats p{margin:0;color:var(--grey);font-size:15px}
+@media(max-width:720px){.hero,.feats{grid-template-columns:minmax(0,1fr)}.hero svg{max-width:340px}}
+.empty h1{font-size:44px;line-height:1.05;font-weight:800;font-stretch:112%;margin:0 0 12px}
+</style>
+<main id="main">
+  <div class="empty" id="welcome">
+    <h1>Your lab, on one page</h1>
+    <p class="muted">Loading notebooks…</p>
+  </div>
+</main>
+</div>
+
+<style>
+.blk{margin:26px 0;border-top:1px solid var(--line);padding-top:12px;position:relative}
+.sec{margin:48px 0 8px;border-top:6px solid var(--ink);padding-top:14px}
+.sec .bh input{font-size:clamp(24px,3vw,32px);font-weight:800;font-stretch:112%;letter-spacing:-.01em}
+.sec .bh .kind{background:var(--acc);color:#111;padding:2px 7px}
+.sub{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:8px;align-items:center}
+.sub input,.sub select{border:0;border-bottom:2px solid var(--acc);background:none;padding:4px 2px;font-size:clamp(18px,2vw,22px);font-weight:600}
+.sub input{min-width:260px;flex:1}
+.sub label{display:flex;align-items:baseline;gap:8px;font-size:13px;font-weight:700;color:var(--grey)}
+.author{font-size:17px;margin-top:10px}
+.choice{display:grid;gap:10px;margin:8px 0 14px}
+.choice button{text-align:left;display:flex;flex-direction:column;align-items:flex-start;padding:12px 14px;min-height:64px}
+.choice button small{font-weight:500;font-size:14px;opacity:.8}
+.bh{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.bh input{flex:1;font-weight:700;font-size:19px;border:0;background:none;padding:4px 0}
+.bh .kind{font-size:12px;font-weight:700;color:var(--grey)}
+.bh button{min-height:34px;padding:2px 10px;font-size:14px}
+.blk textarea{width:100%;min-height:120px;border:1px solid var(--line);background:var(--soft);padding:12px;border-radius:2px;resize:vertical;font-size:16px;line-height:1.55}
+.lockable{position:relative}
+.lockable[data-who]::after{content:attr(data-who) " is editing";position:absolute;top:-10px;right:6px;font-size:12px;font-weight:700;background:var(--lc,var(--danger));color:#fff;padding:1px 6px;border-radius:2px;pointer-events:none;white-space:nowrap;z-index:2}
+.lockable[data-who] textarea,.lockable[data-who] input{outline:2px solid var(--lc,var(--danger));outline-offset:-2px;cursor:not-allowed}
+.grid{overflow-x:auto;border:1px solid var(--line)}
+.grid table{border-collapse:collapse;width:100%;min-width:480px}
+.grid th,.grid td{border:1px solid var(--line);padding:0;vertical-align:top}
+.grid th{background:var(--soft)}
+.grid input{width:100%;border:0;background:none;padding:9px 10px;min-height:40px;font-size:16px}
+.grid th input{font-weight:700}
+.grid td.n{width:40px;text-align:center;color:var(--grey);font-size:13px;padding-top:10px}
+.grid td.x{width:40px}
+.grid td.x button,.grid th.x button{border:0;min-height:40px;width:40px;padding:0;color:var(--grey)}
+.rowbar{display:flex;gap:8px;margin-top:8px}
+.rowbar button{min-height:36px;padding:4px 12px;font-size:14px}
+.chk{list-style:none;padding:0;margin:0}
+.chk li{display:flex;gap:10px;align-items:center;border-bottom:1px solid var(--line)}
+.chk input[type=checkbox]{width:22px;height:22px;accent-color:var(--acc);flex:none}
+.chk input[type=text]{flex:1;border:0;background:none;padding:10px 0;font-size:16px}
+.chk li.done input[type=text]{text-decoration:line-through;color:var(--grey)}
+.by{font-size:12px;color:var(--grey);margin-top:6px}
+.files{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.file{border:1px solid var(--line);display:flex;flex-direction:column}
+.file .pv{aspect-ratio:4/3;background:var(--soft);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.file .pv img{width:100%;height:100%;object-fit:cover}
+.file .pv b{font-size:28px;font-weight:800;font-stretch:112%;color:var(--grey)}
+.file .meta2{padding:8px 10px;display:flex;flex-direction:column;gap:4px;font-size:13px}
+.file .meta2 a{color:var(--ink);font-weight:700;word-break:break-word}
+.file input{border:0;border-top:1px solid var(--line);background:none;padding:8px 10px;font-size:15px;width:100%}
+.file .lockable{display:block}
+.drop{border:2px dashed var(--line);padding:18px;text-align:center;color:var(--grey);margin-top:10px;font-size:15px}
+.drop.on{border-color:var(--acc);color:var(--ink)}
+.drop{display:flex;flex-direction:column;align-items:center;gap:6px}
+.drop small{font-size:12px;line-height:1.4;max-width:62ch}
+.pickbtn{display:inline-flex;align-items:center;justify-content:center;background:var(--acc);color:#111;border:1px solid var(--acc);padding:9px 16px;min-height:40px;border-radius:2px;font-weight:700;cursor:pointer}
+.pickbtn:hover{background:#111;border-color:#111;color:var(--acc)}
+.mem{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);padding:3px 8px 3px 3px;border-radius:20px;font-size:14px}
+.chip img{width:22px;height:22px;border-radius:50%}
+.chip button{border:0;min-height:24px;padding:0 4px;color:var(--grey)}
+#mList{display:flex;flex-direction:column;gap:8px;margin:8px 0 12px}
+#mHits{display:flex;flex-direction:column;gap:4px;margin-bottom:12px}
+#mHits button{text-align:left;font-weight:500;display:flex;gap:8px;align-items:center}
+#mHits img{width:24px;height:24px;border-radius:50%}
+.filter{display:flex;gap:8px;align-items:center;font-size:14px}
+.filter input{width:auto;accent-color:var(--acc)}
+.role{display:flex;align-items:center;gap:8px;font-size:14px;border:1px solid var(--line);padding:8px 10px}
+.role b{background:var(--acc);color:#111;padding:1px 8px;font-size:13px}
+.role button{margin-left:auto;min-height:30px;padding:2px 8px;font-size:13px}
+.lib{border-top:6px solid var(--ink);padding-top:8px}
+.fold{display:flex;width:100%;align-items:center;gap:8px;border:0;border-radius:0;padding:7px 4px;min-height:40px;font-weight:600;text-align:left}
+.fold:hover{background:var(--soft);color:var(--ink)}
+.fold i{font-style:normal;display:inline-block;width:14px;transition:transform .15s}
+.fold.on i{transform:rotate(90deg)}
+.fold small{margin-left:auto;color:var(--grey);font-weight:500}
+.fold .sq{width:10px;height:10px;background:var(--acc);flex:none}
+.items{padding-left:22px}
+.items .ent{min-height:38px;padding:5px 10px}
+.adds{display:flex;gap:4px;flex-wrap:wrap;padding:4px 0 8px}
+.adds button,.adds label{min-height:30px;padding:2px 8px;font-size:13px;border:1px solid var(--line);font-weight:600;display:inline-flex;align-items:center;cursor:pointer;border-radius:2px}
+.adds label:hover{background:var(--soft)}
+.crumb{font-size:14px;font-weight:600;color:var(--grey)}
+.kindtag{font-weight:800;font-stretch:112%;font-size:clamp(44px,7vw,76px);line-height:.9}
+.kindtag span{box-shadow:inset 0 -.22em var(--acc)}
+.docview{margin-top:22px}
+.docview textarea{width:100%;min-height:340px;border:1px solid var(--line);background:var(--soft);padding:16px;border-radius:2px;font-size:16px;line-height:1.6;resize:vertical}
+.bigprev{border:1px solid var(--line);background:var(--soft);display:flex;align-items:center;justify-content:center;min-height:240px}
+.bigprev img{max-width:100%;max-height:70vh;display:block}
+.bigprev b{font-size:64px;font-weight:800;font-stretch:112%;color:var(--grey)}
+.links{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+.lk{display:flex;align-items:stretch;border:1px solid var(--line)}
+.lk button.go{flex:1;border:0;border-left:6px solid var(--acc);border-radius:0;text-align:left;display:flex;flex-direction:column;align-items:flex-start;padding:8px 12px;font-weight:700}
+.lk button.go small{font-weight:500;color:var(--grey);font-size:12px}
+.lk button.go:hover{background:var(--soft);color:var(--ink)}
+.lk .x{border:0;border-radius:0;min-width:40px;padding:0;color:var(--grey)}
+.used{margin-top:30px;border-top:6px solid var(--ink);padding-top:14px}
+.used h2,.rev h2{font-size:22px;font-weight:800;font-stretch:112%;margin:0 0 10px}
+.rev{margin-top:40px;border-top:6px solid var(--acc);padding-top:14px}
+.rev ol{list-style:none;padding:0;margin:0 0 12px}
+.rev li{padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+.rev li small{color:var(--grey);font-size:13px;margin-left:6px}
+.rev li.w{font-weight:700}
+.rev textarea{width:100%;min-height:80px;border:1px solid var(--line);background:var(--soft);padding:10px;border-radius:2px;font-size:16px}
+#pick{max-width:560px}
+#pickList{max-height:50vh;overflow:auto;display:flex;flex-direction:column;gap:2px;margin-bottom:12px}
+#pickList button{text-align:left;font-weight:500;border-color:transparent;display:flex;flex-direction:column;align-items:flex-start}
+#pickList button small{color:var(--grey)}
+.roles{width:100%;border-collapse:collapse;font-size:14px;margin:6px 0 12px}
+.roles th,.roles td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left;vertical-align:top}
+#rdlg{max-width:620px}
+</style>
+
+<style>
+.log{margin-top:40px;border-top:6px solid var(--ink);padding-top:14px}
+.log h2{font-size:22px;font-weight:800;font-stretch:112%;margin:0 0 10px}
+.log ol{list-style:none;padding:0;margin:0}
+.log li{display:grid;grid-template-columns:120px minmax(0,1fr);gap:12px;padding:7px 0;border-bottom:1px solid var(--line);font-size:15px}
+.log time{color:var(--grey);font-size:13px}
+dialog{border:2px solid var(--ink);border-radius:2px;padding:22px;max-width:440px;width:calc(100% - 32px);background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:#0008}
+dialog h3{margin:0 0 10px;font-size:22px;font-weight:800}
+dialog input{width:100%;padding:10px;border:1px solid var(--line);background:var(--soft);font-size:16px;margin:6px 0 14px}
+dialog .row{display:flex;gap:8px;justify-content:flex-end}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:2px;font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}
+#toast.on{opacity:1}
+</style>
+<dialog id="dlg"><form method="dialog" id="dlgForm"><h3 id="dlgT"></h3><p id="dlgP" class="muted" style="margin:0 0 8px"></p><label class="sr" for="dlgI">Value</label><input id="dlgI" autocomplete="off"><div class="row"><button value="cancel" class="ghost" type="button" id="dlgNo">Cancel</button><button value="ok" class="red" id="dlgOk">OK</button></div></form></dialog>
+<dialog id="mdlg"><h3>Notebook members</h3><p class="muted" style="margin:0 0 6px;font-size:14px">Members are the people working in this notebook. Everyone with access to this page can still open it; invite people with the Share button at the top of the page.</p><div id="mList"></div><label for="mQ" style="font-weight:700;font-size:14px">Add a colleague</label><input id="mQ" autocomplete="off" placeholder="Type a name"><div id="mHits"></div><div class="row"><button class="red" id="mDone">Done</button></div></dialog>
+<dialog id="pick"><h3>Link from the library</h3><label class="sr" for="pickQ">Search the library</label><input id="pickQ" autocomplete="off" placeholder="Search protocols, safety data sheets, SOPs…"><div id="pickList"></div><div class="row"><button class="ghost" id="pickNo">Close</button></div></dialog>
+<dialog id="rdlg"><h3>Roles</h3><p class="muted" style="margin:0 0 6px;font-size:14px">Roles come from the page's sharing settings, so they are enforced for everyone, not just hidden in the interface.</p>
+<table class="roles"><thead><tr><th>Role</th><th>Share setting</th><th>Can do</th></tr></thead><tbody>
+<tr><td><b>Owner</b></td><td>Owner</td><td>Everything an editor can, and decides who gets which role.</td></tr>
+<tr><td><b>Editor</b></td><td>Editor</td><td>Create and edit notebooks, entries and the library; upload files; sign entries.</td></tr>
+<tr><td><b>Reviewer</b></td><td>Contributor</td><td>Read everything, leave review notes and witness signed entries. Cannot change content or upload.</td></tr>
+<tr><td><b>Spectator</b></td><td>Viewer</td><td>Read only.</td></tr></tbody></table>
+<p id="rOwner" style="font-size:14px;margin:0 0 12px"></p><div class="row"><button class="red" id="rDone">Done</button></div></dialog>
+<dialog id="tdlg"><h3>New entry</h3><div class="choice"><button class="red" id="tExp">Experiment report<small>Introduction, materials & methods, raw results, results, discussion and conclusion, ready to fill in</small></button><button id="tBlank">Blank entry<small>Start from an empty page</small></button></div><div class="row"><button class="ghost" id="tNo">Cancel</button></div></dialog>
+<div id="toast" role="status"></div>
+<style>
+#demo-bar{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;
+  padding:8px 16px;background:var(--ink);color:var(--bg);font-size:14px}
+#demo-bar b{background:var(--acc);color:#111;padding:1px 8px;font-weight:800}
+#demo-bar span{flex:1;min-width:220px}
+#demo-bar label{display:flex;gap:6px;align-items:center}
+#demo-bar select,#demo-bar button{background:var(--bg);color:var(--ink);border:1px solid var(--bg);padding:4px 10px;min-height:32px;font-size:14px;border-radius:2px;cursor:pointer}
+main{padding-bottom:140px}
+</style>
+<script src="demo-backend.js"></script>
+
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const blobUrl=id=>(typeof window.__blobUrl==='function'?window.__blobUrl(id):'/_blob/'+id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const ago=t=>{if(!t)return'';const s=(Date.now()-t)/1000;if(s<60)return'just now';if(s<3600)return Math.floor(s/60)+' min ago';if(s<86400)return Math.floor(s/3600)+' h ago';return new Date(t).toLocaleDateString()};
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2600)};
+
+let db=null,room=null,user=null,uid=null,canWrite=true,canReview=true,role='spectator',assets=null;
+const S={nbs:new Map(),ents:new Map(),blocks:new Map(),rows:new Map(),log:[],revs:[],folders:new Map(),docs:new Map(),openF:new Set(),doc:null,used:[],cur:null,q:'',peers:[],names:{}};
+const ctx=()=>S.cur||(S.doc?'doc:'+S.doc:null);
+let subs=[];
+
+/* ---------- dialog ---------- */
+function ask(title,text,val='',okLabel='OK',input=true){
+  return new Promise(res=>{
+    const d=$('#dlg');$('#dlgT').textContent=title;$('#dlgP').textContent=text||'';
+    const i=$('#dlgI');i.style.display=input?'':'none';i.value=val;$('#dlgOk').textContent=okLabel;
+    const done=v=>{d.close();res(v)};
+    $('#dlgForm').onsubmit=e=>{e.preventDefault();done(input?i.value.trim():true)};
+    $('#dlgNo').onclick=()=>done(null);d.oncancel=()=>res(null);
+    d.showModal();if(input)i.focus();
+  });
+}
+
+/* ---------- names ---------- */
+async function resolveNames(ids){
+  ids=[...new Set(ids.filter(Boolean))];if(!user||!ids.length)return;
+  const ps=await user.profiles(ids);for(const id of ids)S.names[id]=ps[id];
+  document.querySelectorAll('[data-uid]').forEach(el=>{el.textContent=nm(el.dataset.uid)});
+}
+const nm=id=>id===uid?'you':(S.names[id]?.name||'Someone');
+
+/* ---------- writes: one at a time per document ---------- */
+const chains={};
+function write(path,fn){
+  const rv=path.startsWith('reviews/');
+  if(!db||!(rv?canReview:canWrite))return Promise.resolve();
+  chains[path]=(chains[path]||Promise.resolve()).then(()=>fn(db.doc(path))).catch(e=>{
+    if(['invalid_argument','permission_denied','permission-denied','not_granted','forbidden','not-found','not_found','unauthorized'].includes(e?.code)){if(rv){canReview=false;role='spectator'}else{canWrite=false;if(role!=='spectator')role=canReview?'reviewer':'spectator'}showRole();rerender();toast(rv?'Your role can only read this notebook':'Your role cannot change this notebook')}
+    else if(e?.code==='quota_exceeded')toast('Storage is full: delete old entries to add new ones');
+    else toast('Could not save, try again');console.warn(e)});
+  return chains[path].then(()=>{S.wroteOk=true});
+}
+const stamp=()=>({updatedAt:Date.now(),updatedBy:uid});
+function rerender(){renderTree();renderLib();if(S.cur)renderMain();else if(S.doc)renderDoc();else renderWelcome()}
+function logIt(entryId,what){if(!db||!canWrite)return;const r=db.collection('log').doc();write('log/'+r.id,d=>d.set({entryId,what,at:Date.now(),by:uid}))}
+function touchEntry(){if(S.cur)write('entries/'+S.cur,d=>d.update(stamp()))}
+
+/* debounced field saves */
+const timers={};
+function later(key,fn,ms=450){clearTimeout(timers[key]);timers[key]=setTimeout(()=>{delete timers[key];fn()},ms)}
+
+/* ---------- presence & locks ---------- */
+let myEdit=null;
+function setEdit(key){myEdit=key;room?.presence({entry:ctx(),edit:key,uid}).catch(()=>{})}
+function locks(){
+  const m={};for(const p of S.peers){if(p.sameTab||p.kind!=='viewer')continue;const pr=p.presence||{};
+    if(pr.entry===ctx()&&pr.edit)m[pr.edit]={id:p.by||pr.uid,c:pr.who?.c}}return m;
+}
+function applyLocks(){
+  const L=locks();
+  document.querySelectorAll('.lockable').forEach(w=>{
+    const k=w.dataset.k,l=L[k],f=w.querySelector('input,textarea');
+    const ro2=S.doc?!canWrite:readOnlyEntry();
+    if(l&&!ro2){w.dataset.who=nm(l.id);if(l.c)w.style.setProperty('--lc',l.c);if(f&&f!==document.activeElement)f.readOnly=true}
+    else{delete w.dataset.who;w.style.removeProperty('--lc');if(f)f.readOnly=ro2||!canWrite}
+  });
+}
+function renderPeers(){
+  const box=$('#peers');const here=S.peers.filter(p=>p.kind==='viewer');
+  const ids=here.map(p=>p.by||p.presence?.uid).filter(Boolean);
+  resolveNames(ids).then(()=>{
+    box.innerHTML='';
+    for(const p of here){const id=p.by||p.presence?.uid;const pr=S.names[id];const img=document.createElement('img');
+      img.className='av';img.alt='';img.src=pr?.avatarUrl||'data:,';img.title=(p.isMe?'You':nm(id))+(p.presence?.entry===S.cur?' · on this entry':'');
+      if(p.presence?.who?.c)img.style.borderColor=p.presence.who.c;box.append(img)}
+  });
+  applyLocks();
+}
+
+/* ---------- tree ---------- */
+function entriesOf(nb){return[...S.ents.values()].filter(e=>e.notebookId===nb).sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.updatedAt||0)-(a.updatedAt||0))}
+function matches(e){if(!S.q)return true;const q=S.q.toLowerCase();return[e.title,(e.tags||[]).join(' '),nm(e.authorId),e.date].join(' ').toLowerCase().includes(q)}
+function renderTree(){
+  const nbs=[...S.nbs.values()].sort((a,b)=>(a.createdAt||0)-(b.createdAt||0)).filter(n=>!S.mine||(n.members||[]).includes(uid)||n.createdBy===uid);
+  $('#tree').innerHTML=nbs.map(n=>{
+    const es=entriesOf(n.id).filter(matches);
+    if(S.q&&!es.length)return'';
+    return `<section class="nb"><div class="nb-h"><b>${esc(n.name)}</b><button class="ghost" data-members="${esc(n.id)}" aria-label="Members of ${esc(n.name)}">${(n.members||[]).length||''} 👥</button>${canWrite?`<button class="ghost" data-newent="${esc(n.id)}" aria-label="New entry in ${esc(n.name)}">+ Entry</button>`:''}</div>
+      ${es.map(e=>`<button class="ent${e.id===S.cur?' on':''}" data-open="${esc(e.id)}">${esc(e.title||'Untitled entry')}<small>${esc(e.date||'')} · <span data-uid="${esc(e.authorId||'')}">${esc(nm(e.authorId))}</span>${e.status==='signed'?' · <span class="sg">signed</span>':''}</small></button>`).join('')||'<p class="muted" style="font-size:14px;margin:6px 10px">No entries yet</p>'}</section>`}).join('')||(S.loaded?'<p class="muted">No notebooks yet.</p>':'');
+  resolveNames([...S.ents.values()].map(e=>e.authorId));
+}
+
+/* ---------- main ---------- */
+const readOnlyEntry=()=>{const e=S.ents.get(S.cur);return !canWrite||e?.status==='signed'};
+function renderWelcome(){
+  const hasNb=S.nbs.size>0;
+  const art=`<svg viewBox="0 0 400 300" role="img" aria-label="A lab notebook page with a data table and a flask">
+    <rect x="70" y="28" width="250" height="250" fill="#fff" stroke="#111" stroke-width="3" transform="rotate(4 195 153)"/>
+    <rect x="52" y="20" width="250" height="250" fill="#fff" stroke="#111" stroke-width="3"/>
+    <rect x="52" y="20" width="250" height="34" fill="#111"/>
+    <text x="68" y="43" font-family="Archivo,sans-serif" font-weight="800" font-size="15" fill="#FFCD00">Day 3 · ATP viability</text>
+    <g stroke="#111" stroke-width="1.5" fill="none"><path d="M68 78h218M68 104h218M68 130h218M68 156h218M68 182h218M140 66v128M214 66v128"/></g>
+    <g font-family="Archivo,sans-serif" font-size="11" fill="#111"><text x="72" y="74" font-weight="700">Sample</text><text x="144" y="74" font-weight="700">Dose (µM)</text><text x="218" y="74" font-weight="700">Viability</text>
+    <text x="72" y="98">LO-1</text><text x="144" y="98">0</text><text x="218" y="98">100%</text><text x="72" y="124">LO-2</text><text x="144" y="124">100</text><text x="218" y="124">86%</text><text x="72" y="150">LO-3</text><text x="144" y="150">1000</text><text x="218" y="150">41%</text></g>
+    <rect x="206" y="160" width="86" height="20" fill="#FFCD00" stroke="#111" stroke-width="1.5"/><text x="212" y="174" font-family="Archivo,sans-serif" font-size="10" font-weight="700" fill="#111">Anna is editing</text>
+    <g stroke="#111" stroke-width="3" fill="#fff"><path d="M300 150v46l-34 62a10 10 0 0 0 9 15h74a10 10 0 0 0 9-15l-34-62v-46z"/></g>
+    <path d="M276 238h72l10 18a10 10 0 0 1-9 15h-74a10 10 0 0 1-9-15z" fill="#111"/><path d="M294 150h36" stroke="#111" stroke-width="3"/>
+    <circle cx="300" cy="252" r="4" fill="#FFCD00"/><circle cx="318" cy="246" r="3" fill="#FFCD00"/>
+    <path d="M68 214h120M68 232h170M68 250h90" stroke="#111" stroke-width="3" stroke-linecap="round" opacity=".25"/></svg>`;
+  $('#main').innerHTML=`<section class="hero"><div><h1>${hasNb?'Pick an entry, or start a new one':'Your lab notebook, shared'}</h1>
+    <p>Record experiments with your team in one place: protocols, data tables, images and checklists, edited together live.</p>
+    ${!S.loaded?'<p>Loading notebooks…</p>':canWrite?`<button id="wNb">${hasNb?'New notebook':'Create your first notebook'}</button>`:`<p><b>${role==='reviewer'?'You are a reviewer: read entries, leave review notes and witness signed work.':'You are a spectator: you can read everything here.'}</b></p>`}</div>${art}</section>
+  <section class="feats">
+    <div><b>Live</b><h3>Edit together</h3><p>Everyone sees changes as they happen. Two people can fill the same column at once.</p></div>
+    <div><b>Locked</b><h3>No overwrites</h3><p>A cell someone is typing in is locked for others and shows their name.</p></div>
+    <div><b>Linked</b><h3>One library</h3><p>Protocols, safety data sheets and SOPs live in shared folders, linked from the entries that use them.</p></div>
+  </section>`;
+  $('#wNb')?.addEventListener('click',newNotebook);
+}
+function renderMain(){
+  const e=S.ents.get(S.cur);if(!e){renderWelcome();return}
+  const f=document.activeElement,fk=f?.dataset?.key,sel=fk?[f.selectionStart,f.selectionEnd]:null;
+  const ro=readOnlyEntry();const nb=S.nbs.get(e.notebookId);S.headKey=[e.status,e.witnessedBy,e.notebookId,canWrite,canReview,e.part||''].join('|');
+  const d=e.date?new Date(e.date+'T12:00'):new Date();
+  $('#main').innerHTML=`
+  <div class="head">
+    <div class="day"><span>${d.getDate()}</span><small>${esc(d.toLocaleDateString(undefined,{month:'short',year:'numeric'}))}</small></div>
+    <div>
+      <div class="muted" style="font-size:14px;font-weight:600;display:flex;gap:10px;align-items:center;flex-wrap:wrap">${esc(nb?.name||'')}<span class="mem" id="memChips"></span></div>
+      <label class="sr" for="title">Entry title</label>
+      <input id="title" data-key="title" value="${esc(e.title||'')}" placeholder="Page title, e.g. Practicum 3: enzyme kinetics" ${ro?'readonly':''}>
+      <div class="sub">
+        <label>Experiment <input id="exp" data-key="exp" value="${esc(e.exp||'')}" placeholder="Name of the experiment" ${ro?'readonly':''}></label>
+        <label>Dagdeel <select id="part" data-key="part" ${ro?'disabled':''}>${['','Ochtend','Middag','Avond','Hele dag'].map(o=>`<option value="${o}" ${(e.part||'')===o?'selected':''}>${o||'–'}</option>`).join('')}</select></label>
+      </div>
+      <div class="author">Author <b data-uid="${esc(e.authorId||'')}">${esc(nm(e.authorId))}</b> · <label>Date of experiment <input type="date" id="date" data-key="date" value="${esc(e.date||'')}" ${ro?'readonly':''} style="border:1px solid var(--line);background:var(--soft);padding:4px 6px;font-size:16px"></label></div>
+      <div class="meta">
+        <span class="pill ${e.status==='signed'?'signed':'draft'}">${e.status==='signed'?'Signed':'Draft'}</span>
+        <label>Tags <input id="tags" data-key="tags" value="${esc((e.tags||[]).join(', '))}" placeholder="e.g. organoid, ATP" ${ro?'readonly':''}></label>
+        <span class="muted" style="font-size:13px">Updated ${esc(ago(e.updatedAt))} by <span data-uid="${esc(e.updatedBy||'')}">${esc(nm(e.updatedBy))}</span></span>
+      </div>
+    </div>
+  </div>
+  ${e.status==='signed'?`<div class="banner">Signed by <b data-uid="${esc(e.signedBy||'')}">${esc(nm(e.signedBy))}</b> on ${esc(new Date(e.signedAt).toLocaleString())}<span id="witBan"></span>. This entry is locked.</div>`:''}
+  ${!canWrite?`<div class="banner">${role==='reviewer'?'You are a <b>reviewer</b>: you can leave review notes below and witness signed entries.':'You are a <b>spectator</b>: you can read this entry but not change it.'}</div>`:''}
+  <div class="tools">
+    ${ro?'':`${blockList().length?'':'<button class="red" id="useTpl">Use experiment template</button>'}<button data-add="heading">+ Section heading</button><button data-add="text">+ Text</button><button data-add="table">+ Data table</button><button data-add="check">+ Checklist</button><button data-add="links">+ Library links</button>${assets?'<button data-add="files">+ Images & files</button>':''}`}
+    <button class="ghost" id="copyMd">Copy as Markdown</button>
+    ${canWrite&&e.status!=='signed'?'<button class="ghost" id="sign">Sign entry</button>':''}
+    <span id="witBtn"></span>
+    ${canWrite&&!ro?'<button class="ghost" id="delEnt">Delete entry</button>':''}
+  </div>
+  <div id="blocks"></div>
+  <section class="rev"><h2>Review</h2><ol id="revList"></ol>${canReview?`<label class="sr" for="revT">Review note</label><textarea id="revT" placeholder="Leave a review note, e.g. a question about the controls"></textarea><div class="rowbar"><button id="revAdd">Add review note</button></div>`:''}</section>
+  <section class="log"><h2>Activity</h2><ol id="log"></ol></section>`;
+  renderBlocks(true);renderLog();renderMemChips();renderRev();
+  if(fk){const n=document.querySelector(`[data-key="${CSS.escape(fk)}"]`);if(n){n.focus();try{n.setSelectionRange(...sel)}catch{}}}
+  resolveNames([e.authorId,e.updatedBy,e.signedBy,e.witnessedBy]);
+}
+
+/* blocks: rebuild structure only when it changes; patch values otherwise */
+let sig='';
+function blockList(){const e=S.ents.get(S.cur);const order=e?.blocks||[];const a=order.map(id=>S.blocks.get(id)).filter(Boolean);const rest=[...S.blocks.values()].filter(b=>!order.includes(b.id)).sort((x,y)=>(x.createdAt||x.updatedAt||0)-(y.createdAt||y.updatedAt||0));return a.concat(rest)}
+function rowsOf(bid){return[...S.rows.values()].filter(r=>r.blockId===bid).sort((a,b)=>(a.order||0)-(b.order||0))}
+function structure(){return S.docVer+'#'+blockList().map(b=>[b.id,b.type,(b.columns||[]).map(c=>c.id).join(','),rowsOf(b.id).map(r=>r.id).join(',')].join(':')).join('|')+(readOnlyEntry()?'R':'W')}
+function renderBlocks(force){
+  const box=$('#blocks');if(!box)return;const s=structure();
+  if(!force&&s===sig){patchValues();return}
+  sig=s;const f=document.activeElement,fk=f?.dataset?.key,sel=fk&&f.setSelectionRange?[f.selectionStart,f.selectionEnd]:null;
+  const ro=readOnlyEntry();
+  box.innerHTML=blockList().map(b=>{
+    const head=`<div class="bh"><span class="kind">${b.type==='table'?'Table':b.type==='check'?'Checklist':b.type==='files'?'Files':b.type==='links'?'Library':'Text'}</span><label class="sr" for="bt-${esc(b.id)}">Block title</label><input id="bt-${esc(b.id)}" data-key="bt:${esc(b.id)}" value="${esc(b.title||'')}" placeholder="Section title" ${ro?'readonly':''}>${ro?'':`<button class="ghost" data-up="${esc(b.id)}" aria-label="Move up">↑</button><button class="ghost" data-delblk="${esc(b.id)}" aria-label="Delete block">✕</button>`}</div>`;
+    const foot=`<div class="by">Last edit <span data-uid="${esc(b.updatedBy||'')}">${esc(nm(b.updatedBy))}</span> · ${esc(ago(b.updatedAt))}</div>`;
+    if(b.type==='heading')return `<section class="blk sec"><div class="bh"><span class="kind">Section</span><label class="sr" for="bt-${esc(b.id)}">Section heading</label><input id="bt-${esc(b.id)}" data-key="bt:${esc(b.id)}" value="${esc(b.title||'')}" placeholder="Section heading" ${ro?'readonly':''}>${ro?'':`<button class="ghost" data-up="${esc(b.id)}" aria-label="Move up">↑</button><button class="ghost" data-delblk="${esc(b.id)}" aria-label="Delete section heading">✕</button>`}</div></section>`;
+    if(b.type==='text')return `<section class="blk">${head}<div class="lockable" data-k="tx:${esc(b.id)}"><label class="sr" for="tx-${esc(b.id)}">Text</label><textarea id="tx-${esc(b.id)}" data-key="tx:${esc(b.id)}" placeholder="${esc(b.hint||'Aim, protocol, observations…')}" ${ro?'readonly':''}>${esc(b.text||'')}</textarea></div>${foot}</section>`;
+    if(b.type==='links'){const rs=rowsOf(b.id);return `<section class="blk">${head}<div class="links">${rs.map(r=>{const dc=S.docs.get(r.ref);const fo=S.folders.get(dc?.folderId);return `<div class="lk"><button class="go" data-doc="${esc(r.ref||'')}" ${dc?'':'disabled'}><small>${esc(fo?.name||'Library')}</small>${esc(dc?.title||'Removed item')}</button>${ro?'':`<button class="x" data-delrow="${esc(r.id)}" aria-label="Remove link">✕</button>`}</div>`}).join('')||'<p class="muted" style="margin:0">No linked protocols or documents yet.</p>'}</div>${ro?'':`<div class="rowbar"><button data-libpick="${esc(b.id)}">+ Link from library</button></div>`}${foot}</section>`}
+    if(b.type==='files'){const rs=rowsOf(b.id);return `<section class="blk">${head}<div class="files">${rs.map(r=>fileCard(r,ro)).join('')||'<p class="muted" style="margin:0">No files yet.</p>'}</div>${ro?'':assets?`<div class="drop" data-drop="${esc(b.id)}"><label class="pickbtn">Choose figures or files<input type="file" multiple class="sr" data-pick="${esc(b.id)}" accept="${ACCEPT}"></label><div>or drag them here, or paste a screenshot with Ctrl&nbsp;+&nbsp;V</div><small>${OK_EXT} · max 32 MB each. A microscope .tif or a phone .heic must be saved as PNG or JPG first.</small></div>`:'<p class="muted" style="margin:8px 0 0">Uploading is still starting up, or your role cannot upload. Reload the page if this stays.</p>'}${foot}</section>`}
+    if(b.type==='check'){const rs=rowsOf(b.id);return `<section class="blk">${head}<ul class="chk">${rs.map(r=>`<li class="${r.c?.d?'done':''}"><input type="checkbox" data-key="cd:${esc(r.id)}" ${r.c?.d?'checked':''} ${ro?'disabled':''} aria-label="Done"><span class="lockable" data-k="ct:${esc(r.id)}" style="flex:1;display:flex"><input type="text" data-key="ct:${esc(r.id)}" value="${esc(r.c?.t||'')}" placeholder="Step" ${ro?'readonly':''} aria-label="Step"></span>${ro?'':`<button class="ghost" data-delrow="${esc(r.id)}" aria-label="Delete step" style="min-height:36px;padding:0 10px">✕</button>`}</li>`).join('')}</ul>${ro?'':`<div class="rowbar"><button data-addrow="${esc(b.id)}">+ Step</button></div>`}${foot}</section>`}
+    const cols=b.columns||[],rs=rowsOf(b.id);
+    return `<section class="blk">${head}<div class="grid"><table><thead><tr><th class="x"></th>${cols.map(c=>`<th><span class="lockable" data-k="ch:${esc(b.id)}:${esc(c.id)}" style="display:block"><input data-key="ch:${esc(b.id)}:${esc(c.id)}" value="${esc(c.name||'')}" placeholder="Column" ${ro?'readonly':''} aria-label="Column name"></span></th>`).join('')}${ro?'':'<th class="x"></th>'}</tr></thead>
+      <tbody>${rs.map((r,i)=>`<tr><td class="n">${i+1}</td>${cols.map(c=>`<td><span class="lockable" data-k="cl:${esc(r.id)}:${esc(c.id)}" style="display:block"><input data-key="cl:${esc(r.id)}:${esc(c.id)}" value="${esc(r.c?.[c.id]??'')}" ${ro?'readonly':''} aria-label="${esc(c.name||'Cell')} row ${i+1}"></span></td>`).join('')}${ro?'':`<td class="x"><button data-delrow="${esc(r.id)}" aria-label="Delete row ${i+1}">✕</button></td>`}</tr>`).join('')}</tbody></table></div>
+      ${ro?'':`<div class="rowbar"><button data-addrow="${esc(b.id)}">+ Row</button><button class="ghost" data-addcol="${esc(b.id)}">+ Column</button>${cols.length>1?`<button class="ghost" data-delcol="${esc(b.id)}">− Last column</button>`:''}</div>`}${foot}</section>`;
+  }).join('')||(ro?'<p class="muted">This entry is empty.</p>':'<p class="muted">Add a text block, a data table or a checklist to start this entry.</p>');
+  const tb=$('#useTpl');if(tb)tb.style.display=blockList().length?'none':'';
+  box.querySelectorAll('textarea').forEach(grow);
+  if(fk){const n=document.querySelector(`[data-key="${CSS.escape(fk)}"]`);if(n){n.focus();try{sel&&n.setSelectionRange(...sel)}catch{}}}
+  applyLocks();resolveNames(blockList().map(b=>b.updatedBy));
+}
+function fileCard(r,ro){
+  const c=r.c||{},id=String(c.a||''),ok=/^[A-Za-z0-9_-]{8,64}$/.test(id),url=ok?blobUrl(id):'';
+  const img=/^image\//.test(c.ty||''),ext=(String(c.n||'').split('.').pop()||'file').slice(0,4).toUpperCase();
+  return `<div class="file"><div class="pv">${ok&&img?`<img src="${esc(url)}" alt="${esc(c.cap||c.n||'Image')}" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('b'),{textContent:'?'}))">`:`<b>${esc(ext)}</b>`}</div>
+  <div class="meta2">${ok?`<a href="${esc(url)}" target="_blank" rel="noopener">${esc(c.n||'file')}</a>`:`<span>${esc(c.n||'file')}</span>`}<span class="muted">${esc(fmtSize(c.sz))} · <span data-uid="${esc(r.updatedBy||'')}">${esc(nm(r.updatedBy))}</span></span></div>
+  <span class="lockable" data-k="fc:${esc(r.id)}"><input data-key="fc:${esc(r.id)}" value="${esc(c.cap||'')}" placeholder="Caption, e.g. day 3, 10× objective" ${ro?'readonly':''} aria-label="Caption"></span>
+  ${ro?'':`<button class="ghost" data-delfile="${esc(r.id)}" style="border-top:1px solid var(--line);border-radius:0">Remove</button>`}</div>`;
+}
+const fmtSize=n=>!n?'':n<1e6?Math.round(n/1e3)+' KB':(n/1e6).toFixed(1)+' MB';
+function valueFor(k){
+  const [t,a,b]=k.split(':');
+  if(t==='bt')return S.blocks.get(a)?.title||'';
+  if(t==='tx')return S.blocks.get(a)?.text||'';
+  if(t==='ch')return(S.blocks.get(a)?.columns||[]).find(c=>c.id===b)?.name||'';
+  if(t==='cl')return S.rows.get(a)?.c?.[b]??'';
+  if(t==='ct')return S.rows.get(a)?.c?.t||'';
+  if(t==='cd')return !!S.rows.get(a)?.c?.d;
+  if(t==='fc')return S.rows.get(a)?.c?.cap||'';
+}
+function patchValues(){
+  document.querySelectorAll('#blocks [data-key]').forEach(el=>{
+    if(el===document.activeElement||timers[el.dataset.key])return;
+    const v=valueFor(el.dataset.key);
+    if(el.type==='checkbox'){el.checked=v;el.closest('li')?.classList.toggle('done',v)}
+    else if(el.value!==String(v)){el.value=v;if(el.tagName==='TEXTAREA')grow(el)}
+  });
+  document.querySelectorAll('#blocks .by').forEach((el,i)=>{const b=blockList()[i];if(b)el.innerHTML=`Last edit <span data-uid="${esc(b.updatedBy||'')}">${esc(nm(b.updatedBy))}</span> · ${esc(ago(b.updatedAt))}`});
+  applyLocks();
+}
+function grow(t){t.style.height='auto';t.style.height=Math.max(120,t.scrollHeight+4)+'px'}
+function renderLog(){
+  const ol=$('#log');if(!ol)return;
+  ol.innerHTML=S.log.map(l=>`<li><time>${esc(ago(l.at))}</time><span><b data-uid="${esc(l.by||'')}">${esc(nm(l.by))}</b> ${esc(l.what)}</span></li>`).join('')||'<li><span></span><span class="muted">No activity yet</span></li>';
+  resolveNames(S.log.map(l=>l.by));
+}
+
+/* ---------- actions ---------- */
+async function newNotebook(){
+  const name=await ask('New notebook','Give it a project name, e.g. "Liver organoid toxicity".','','Create');if(!name)return;
+  const r=db.collection('notebooks').doc();
+  await write('notebooks/'+r.id,d=>d.set({name,createdBy:uid,createdAt:Date.now(),members:uid?[uid]:[]}));
+  newEntry(r.id);
+}
+function chooseTemplate(){return new Promise(res=>{const d=$('#tdlg');const done=v=>{d.close();res(v)};
+  $('#tExp').onclick=()=>done('exp');$('#tBlank').onclick=()=>done('blank');$('#tNo').onclick=()=>done(null);d.oncancel=()=>res(null);d.showModal();$('#tExp').focus()})}
+async function newEntry(nbId){
+  const kind=await chooseTemplate();if(!kind)return;
+  const r=db.collection('entries').doc();
+  await write('entries/'+r.id,d=>d.set({notebookId:nbId,title:'',exp:'',part:'',date:today(),authorId:uid,tags:[],status:'draft',blocks:[],...stamp()}));
+  logIt(r.id,'created this entry');
+  if(kind==='exp')await applyTemplate(r.id,[]);
+  open(r.id);setTimeout(()=>$('#title')?.focus(),150);
+}
+const TEMPLATE=[
+ ['heading','Introduction / theoretical background / principles'],
+ ['text','How the experiment works','Explain the principle of the experiment and the theory behind it. Write out the reactions involved (reaction equations, enzymes, substrates and products).'],
+ ['heading','Materials & methods'],
+ ['text','Materials & methods','List the materials, reagents (with concentrations) and equipment, then describe the method step by step.'],
+ ['links','Safety data sheets & protocols'],
+ ['heading','Raw results'],
+ ['text','Observations','Raw measurements and observations, written down as they happened, with units.'],
+ ['table','Raw data'],
+ ['files','Raw figures & images'],
+ ['heading','Results'],
+ ['text','Findings','The final findings: what the processed data show, referring to the tables and figures below.'],
+ ['table','Processed data'],
+ ['files','Final figures'],
+ ['heading','Discussion & recommendations'],
+ ['text','Discussion','Interpret the results, compare them with the theory or literature, name possible sources of error and give recommendations for next time.'],
+ ['heading','Conclusion'],
+ ['text','Conclusion','Answer the research question in a few sentences.'],
+];
+async function applyTemplate(entryId,existing){
+  const ids=[],t0=Date.now();
+  for(const [i,[type,title,hint]] of TEMPLATE.entries()){
+    const r=db.collection('blocks').doc();ids.push(r.id);
+    const base={entryId,type,title,createdAt:t0+i,updatedAt:t0,updatedBy:uid};
+    if(type==='text'){base.text='';base.hint=hint}
+    if(type==='table')base.columns=[{id:'a',name:'Sample'},{id:'b',name:'Condition'},{id:'c',name:'Value (unit)'}];
+    await write('blocks/'+r.id,d=>d.set(base));
+    if(type==='table'){const rr=db.collection('rows').doc();await write('rows/'+rr.id,d=>d.set({blockId:r.id,entryId,order:1,c:{},...stamp()}))}
+  }
+  await write('entries/'+entryId,d=>d.update({blocks:[...existing,...ids],...stamp()}));
+  logIt(entryId,'applied the experiment report template');
+}
+async function addBlock(type){
+  const e=S.ents.get(S.cur);const r=db.collection('blocks').doc();
+  const base={entryId:S.cur,type,createdAt:Date.now(),title:type==='heading'?'New section':type==='table'?'Results':type==='check'?'Protocol steps':type==='files'?'Images & files':type==='links'?'Protocols & safety data':'Notes',...stamp()};
+  if(type==='text')base.text='';
+  if(type==='table')base.columns=[{id:'a',name:'Sample'},{id:'b',name:'Condition'},{id:'c',name:'Value'}];
+  await write('blocks/'+r.id,d=>d.set(base));
+  await write('entries/'+S.cur,d=>d.update({blocks:[...(e.blocks||[]),r.id],...stamp()}));
+  if(type==='table'||type==='check')addRow(r.id);
+  if(type==='heading'){logIt(S.cur,'added a section heading');return}
+  logIt(S.cur,`added ${type==='check'?'a checklist':type==='table'?'a data table':type==='files'?'a files block':type==='links'?'library links':'a text block'}`);
+}
+function addRow(bid){
+  const rs=rowsOf(bid);const r=db.collection('rows').doc();
+  write('rows/'+r.id,d=>d.set({blockId:bid,entryId:S.cur,order:(rs.at(-1)?.order||0)+1,c:{},...stamp()}));
+  touchEntry();
+}
+function delRow(id){const r=S.rows.get(id);write('rows/'+id,d=>d.delete());if(r)logIt(S.cur,'deleted a row')}
+async function addCol(bid){
+  const b=S.blocks.get(bid);const name=await ask('New column','Name the column, with its unit if any, e.g. "OD600" or "Conc. (µM)".','','Add');if(!name)return;
+  const id=Math.random().toString(36).slice(2,8);
+  write('blocks/'+bid,d=>d.update({columns:[...(b.columns||[]),{id,name}],...stamp()}));logIt(S.cur,`added column "${name}"`);
+}
+function delCol(bid){const b=S.blocks.get(bid);const cols=(b.columns||[]).slice(0,-1);write('blocks/'+bid,d=>d.update({columns:cols,...stamp()}));logIt(S.cur,'removed a column')}
+async function delBlock(bid){
+  if(!(await ask('Delete this block?','Its text or rows are removed for everyone.','', 'Delete',false)))return;
+  const e=S.ents.get(S.cur);
+  await write('entries/'+S.cur,d=>d.update({blocks:(e.blocks||[]).filter(x=>x!==bid),...stamp()}));
+  rowsOf(bid).forEach(r=>write('rows/'+r.id,d=>d.delete()));write('blocks/'+bid,d=>d.delete());logIt(S.cur,'deleted a block');
+}
+function moveUp(bid){const e=S.ents.get(S.cur);const a=[...(e.blocks||[])];const i=a.indexOf(bid);if(i<1)return;[a[i-1],a[i]]=[a[i],a[i-1]];write('entries/'+S.cur,d=>d.update({blocks:a,...stamp()}))}
+async function signEntry(){
+  if(!(await ask('Sign this entry?','Signing locks the entry for everyone. A colleague can then witness it.','','Sign',false)))return;
+  await write('entries/'+S.cur,d=>d.update({status:'signed',signedBy:uid,signedAt:Date.now(),...stamp()}));logIt(S.cur,'signed this entry');
+}
+async function witness(){
+  if(!(await ask('Witness this entry?','You confirm that you have read this signed entry and that it is complete.','','Witness',false)))return;
+  const r=db.collection('reviews').doc();await write('reviews/'+r.id,d=>d.set({entryId:S.cur,kind:'witness',by:uid,at:Date.now()}));
+}
+async function addReview(){
+  const t=$('#revT');const text=t?.value.trim();if(!text)return;
+  const r=db.collection('reviews').doc();await write('reviews/'+r.id,d=>d.set({entryId:S.cur,kind:'note',text:text.slice(0,4000),by:uid,at:Date.now()}));if($('#revT'))$('#revT').value='';
+}
+function renderRev(){
+  const e=S.ents.get(S.cur);if(!e)return;const ol=$('#revList');
+  const wit=S.revs.filter(r=>r.kind==='witness');const wids=[...new Set([e.witnessedBy,...wit.map(w=>w.by)].filter(Boolean))];
+  const wb=$('#witBan');if(wb)wb.innerHTML=wids.length?` · witnessed by ${wids.map(id=>`<b data-uid="${esc(id)}">${esc(nm(id))}</b>`).join(', ')}`:'';
+  const btn=$('#witBtn');if(btn)btn.innerHTML=canReview&&e.status==='signed'&&e.signedBy!==uid&&!wids.includes(uid)?'<button class="ghost" id="witness">Witness entry</button>':'';
+  if(ol)ol.innerHTML=S.revs.map(r=>r.kind==='witness'?`<li class="w"><span data-uid="${esc(r.by||'')}">${esc(nm(r.by))}</span> witnessed this entry<small>${esc(ago(r.at))}</small></li>`:`<li><b data-uid="${esc(r.by||'')}">${esc(nm(r.by))}</b><small>${esc(ago(r.at))}</small><div style="white-space:pre-wrap">${esc(r.text||'')}</div></li>`).join('')||'<li class="muted">No review notes yet.</li>';
+  resolveNames([...wids,...S.revs.map(r=>r.by)]);
+}
+async function delEntry(){
+  if(!(await ask('Delete this entry?','It is removed for everyone and cannot be restored.','','Delete',false)))return;
+  const id=S.cur;blockList().forEach(b=>{rowsOf(b.id).forEach(r=>write('rows/'+r.id,d=>d.delete()));write('blocks/'+b.id,d=>d.delete())});
+  await write('entries/'+id,d=>d.delete());open(null);
+}
+function md(){
+  const e=S.ents.get(S.cur);let out=`# ${e.title||'Untitled entry'}\n\nDate: ${e.date} · Author: ${nm(e.authorId)} · Status: ${e.status}${e.tags?.length?` · Tags: ${e.tags.join(', ')}`:''}\n`;
+  if(e.exp||e.part)out+=`Experiment: ${e.exp||''}${e.part?` · Dagdeel: ${e.part}`:''}\n`;
+  for(const b of blockList()){if(b.type==='heading'){out+=`\n## ${b.title||''}\n`;continue}out+=`\n### ${b.title||''}\n\n`;
+    if(b.type==='text')out+=(b.text||'')+'\n';
+    else if(b.type==='links')out+=rowsOf(b.id).map(r=>`- ${S.folders.get(S.docs.get(r.ref)?.folderId)?.name||'Library'}: ${S.docs.get(r.ref)?.title||'removed item'}`).join('\n')+'\n';
+    else if(b.type==='files')out+=rowsOf(b.id).map(r=>`- ${r.c?.n||'file'}${r.c?.cap?` — ${r.c.cap}`:''}`).join('\n')+'\n';
+    else if(b.type==='check')out+=rowsOf(b.id).map(r=>`- [${r.c?.d?'x':' '}] ${r.c?.t||''}`).join('\n')+'\n';
+    else{const c=b.columns||[];out+=`| ${c.map(x=>x.name).join(' | ')} |\n| ${c.map(()=>'---').join(' | ')} |\n`+rowsOf(b.id).map(r=>`| ${c.map(x=>String(r.c?.[x.id]??'').replace(/\|/g,'\\|')).join(' | ')} |`).join('\n')+'\n'}}
+  return out;
+}
+
+/* ---------- uploads ---------- */
+const TYPES={png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',jpe:'image/jpeg',gif:'image/gif',webp:'image/webp',svg:'image/svg+xml',pdf:'application/pdf',csv:'text/csv',tsv:'text/plain',txt:'text/plain',md:'text/markdown',json:'application/json',mp4:'video/mp4',webm:'video/webm'};
+const OK_EXT='PNG, JPG, GIF, WebP, SVG, PDF, CSV, TSV, TXT, MD, JSON, MP4 and WebM';
+const ACCEPT='image/png,image/jpeg,image/gif,image/webp,image/svg+xml,.svg,application/pdf,.pdf,text/csv,.csv,.tsv,text/plain,.txt,.md,application/json,.json,video/mp4,.mp4,video/webm,.webm';
+async function uploadFiles(bid,files){
+  if(!assets||readOnlyEntry())return;
+  for(const f of files){
+    const ext=(f.name.split('.').pop()||'').toLowerCase(),type=TYPES[ext]||f.type;
+    if(!Object.values(TYPES).includes(type)){toast(`${f.name} can't be stored. Benchline takes ${OK_EXT}: save it as PNG or JPG and try again.`);continue}
+    toast(`Uploading ${f.name}…`);
+    try{
+      const res=await assets.upload(f,{type});
+      const rs=rowsOf(bid);const r=db.collection('rows').doc();
+      await write('rows/'+r.id,d=>d.set({blockId:bid,entryId:S.cur,order:(rs.at(-1)?.order||0)+1,c:{a:res.id,n:f.name,ty:res.contentType,sz:res.sizeBytes,cap:''},...stamp()}));
+      logIt(S.cur,`uploaded "${f.name}"`);toast(`${f.name} added`);
+    }catch(e){
+      const m={too_large:'is larger than 32 MB',unsupported_type:e?.message||'is not a supported type',quota_or_state:'could not be stored: storage is full',rate_limited:': too many uploads, wait a moment'}[e?.code];
+      toast(`${f.name} ${m||'could not be uploaded'}`);console.warn(e);
+    }
+  }
+}
+async function delFile(rid){
+  const r=S.rows.get(rid);if(!r)return;
+  if(!(await ask('Remove this file?',`"${r.c?.n||'file'}" is removed from the entry for everyone.`,'','Remove',false)))return;
+  await write('rows/'+rid,d=>d.delete());logIt(S.cur,`removed "${r.c?.n||'a file'}"`);
+  if(r.c?.a&&assets)assets.delete(r.c.a).catch(()=>{});
+}
+document.addEventListener('change',e=>{if(e.target.dataset?.pick){uploadFiles(e.target.dataset.pick,[...e.target.files]);e.target.value=''}});
+document.addEventListener('dragover',e=>{const d=e.target.closest?.('[data-drop]');if(d){e.preventDefault();d.classList.add('on')}});
+document.addEventListener('dragleave',e=>{e.target.closest?.('[data-drop]')?.classList.remove('on')});
+document.addEventListener('paste',e=>{
+  if(!S.cur||readOnlyEntry()||!assets)return;
+  const items=[...(e.clipboardData?.files||[])].filter(f=>/^image\//.test(f.type));if(!items.length)return;
+  const inBlk=e.target.closest?.('.blk');const own=inBlk&&blockList().find(b=>b.type==='files'&&inBlk.innerHTML.includes(b.id));
+  const target=own||blockList().find(b=>b.type==='files');
+  if(!target){toast('Add an "Images & files" block first, then paste');return}
+  e.preventDefault();uploadFiles(target.id,items);
+});
+document.addEventListener('drop',e=>{const d=e.target.closest?.('[data-drop]');if(!d)return;e.preventDefault();d.classList.remove('on');uploadFiles(d.dataset.drop,[...e.dataTransfer.files])});
+
+/* ---------- notebook members ---------- */
+let memNb=null;
+async function chip(id,removable){
+  const ps=user?await user.profiles([id]):{};const p=ps[id]||{};S.names[id]=p;
+  const c=document.createElement('span');c.className='chip';
+  const img=document.createElement('img');img.alt='';img.src=p.avatarUrl||'data:,';
+  const t=document.createElement('span');t.textContent=id===uid?'You':(p.name||'Someone');c.append(img,t);
+  if(removable){const b=document.createElement('button');b.textContent='✕';b.setAttribute('aria-label','Remove');b.onclick=()=>setMembers((S.nbs.get(memNb).members||[]).filter(x=>x!==id));c.append(b)}
+  return c;
+}
+async function renderMemList(){
+  const nb=S.nbs.get(memNb);if(!nb)return;const box=$('#mList');box.innerHTML='';
+  const ids=nb.members||[];if(!ids.length){box.innerHTML='<span class="muted">No members yet.</span>'}
+  for(const id of ids)box.append(await chip(id,canWrite));
+}
+function setMembers(ids){write('notebooks/'+memNb,d=>d.update({members:[...new Set(ids)]}));}
+async function openMembers(nbId){
+  memNb=nbId;const d=$('#mdlg');$('#mQ').value='';$('#mHits').innerHTML='';
+  $('#mQ').disabled=!canWrite||!user;d.showModal();renderMemList();
+}
+async function searchPeople(q){
+  if(!user)return;const hits=await user.search(q);const box=$('#mHits');box.innerHTML='';
+  const have=new Set(S.nbs.get(memNb)?.members||[]);
+  for(const h of hits.filter(h=>!have.has(h.id)).slice(0,6)){
+    const b=document.createElement('button');b.type='button';b.className='ghost';
+    const img=document.createElement('img');img.alt='';img.src=h.avatarUrl;const t=document.createElement('span');t.textContent=h.isMe?`${h.name} (you)`:h.name;
+    b.append(img,t);b.onclick=()=>{setMembers([...(S.nbs.get(memNb).members||[]),h.id]);$('#mQ').value='';box.innerHTML='';logNb(h.id)};box.append(b);
+  }
+  if(q&&!hits.length)box.innerHTML='<span class="muted" style="font-size:14px">No one found in your organization.</span>';
+}
+function logNb(){}
+$('#mQ').addEventListener('input',e=>searchPeople(e.target.value));
+$('#mQ').addEventListener('focus',e=>searchPeople(e.target.value));
+$('#mDone').addEventListener('click',()=>$('#mdlg').close());
+async function renderMemChips(){
+  const box=$('#memChips');if(!box)return;const e=S.ents.get(S.cur);const nb=S.nbs.get(e?.notebookId);
+  const ids=(nb?.members||[]).slice(0,6);box.innerHTML='';
+  for(const id of ids){const c=await chip(id,false);if($('#memChips')===box)box.append(c)}
+}
+$('#mine').addEventListener('change',e=>{S.mine=e.target.checked;renderTree()});
+
+/* ---------- library: folders of protocols, safety data sheets, SOPs ---------- */
+const KIND={note:'Document',file:'File',link:'Web link'};
+function docsIn(f){return[...S.docs.values()].filter(d=>d.folderId===f).sort((a,b)=>(a.title||'').localeCompare(b.title||''))}
+function renderLib(){
+  const box=$('#lib');if(!box)return;
+  const fs=[...S.folders.values()].sort((a,b)=>(a.order??99)-(b.order??99)||(a.createdAt||0)-(b.createdAt||0));
+  const q=S.q.toLowerCase();
+  box.innerHTML=`<section class="lib"><div class="nb-h"><b>Library</b>${canWrite?'<button class="ghost" id="newFolder">+ Folder</button>':''}</div>
+  ${fs.map(f=>{const ds=docsIn(f.id).filter(d=>!q||(d.title||'').toLowerCase().includes(q));const on=S.openF.has(f.id)||(q&&ds.length);
+    return `<button class="fold ${on?'on':''}" data-fold="${esc(f.id)}" aria-expanded="${on?'true':'false'}"><i>›</i><span class="sq"></span>${esc(f.name)}<small>${docsIn(f.id).length}</small></button>
+    ${on?`<div class="items">${ds.map(d=>`<button class="ent ${S.doc===d.id?'on':''}" data-doc="${esc(d.id)}">${esc(d.title||'Untitled')}<small>${esc(KIND[d.kind]||'')}</small></button>`).join('')||'<p class="muted" style="font-size:13px;margin:4px 10px">Empty folder</p>'}
+    ${canWrite?`<div class="adds"><button data-newnote="${esc(f.id)}">+ Document</button>${assets?`<label>+ File<input type="file" class="sr" data-docpick="${esc(f.id)}" accept="image/png,image/jpeg,image/gif,image/webp,application/pdf,text/csv,.csv,text/plain,.txt,.md,application/json,.json"></label>`:''}<button data-newlink="${esc(f.id)}">+ Web link</button></div>`:''}</div>`:''}`}).join('')||'<p class="muted" style="font-size:14px">No folders yet.</p>'}</section>`;
+}
+async function newFolder(){
+  const name=await ask('New folder','For example "Protocols", "Safety data sheets", "SOPs" or "Equipment manuals".','','Create');if(!name)return;
+  const r=db.collection('folders').doc();await write('folders/'+r.id,d=>d.set({name:name.slice(0,80),order:S.folders.size,createdAt:Date.now(),...stamp()}));S.openF.add(r.id);renderLib();
+}
+async function newDoc(fid,kind){
+  const title=await ask(kind==='link'?'New web link':'New document',kind==='link'?'Name the link, e.g. "Supplier SDS – Triton X-100".':'Name the document, e.g. "Organoid passaging protocol v3".','',kind==='link'?'Next':'Create');if(!title)return;
+  let url='';if(kind==='link'){url=await ask('Web address','Paste the full address, starting with https://','https://','Add');if(!url)return;if(!/^https:\/\/[^\s]+$/.test(url)){toast('Use an address that starts with https://');return}}
+  const r=db.collection('docs').doc();
+  await write('docs/'+r.id,d=>d.set({folderId:fid,title:title.slice(0,160),kind,text:'',url,createdAt:Date.now(),...stamp()}));openDoc(r.id);
+}
+async function uploadDoc(fid,f){
+  if(!assets||!canWrite)return;
+  const ext=(f.name.split('.').pop()||'').toLowerCase(),type=TYPES[ext]||f.type;
+  if(!Object.values(TYPES).includes(type)){toast(`${f.name}: this file type can't be stored`);return}
+  toast(`Uploading ${f.name}…`);
+  try{const res=await assets.upload(f,{type});const r=db.collection('docs').doc();
+    await write('docs/'+r.id,d=>d.set({folderId:fid,title:f.name.replace(/\.[^.]+$/,'').slice(0,160),kind:'file',a:res.id,n:f.name,ty:res.contentType,sz:res.sizeBytes,createdAt:Date.now(),...stamp()}));openDoc(r.id)}
+  catch(e){toast(`${f.name} ${({too_large:'is larger than 32 MB',unsupported_type:e?.message||'is not a supported type',quota_or_state:'could not be stored: storage is full',rate_limited:': too many uploads, wait a moment'})[e?.code]||'could not be uploaded'}`)}
+}
+document.addEventListener('change',e=>{if(e.target.dataset?.docpick){const f=e.target.files[0];if(f)uploadDoc(e.target.dataset.docpick,f);e.target.value=''}});
+let usedSub=null;
+function openDoc(id){
+  subs.forEach(u=>u());subs=[];S.cur=null;S.doc=id;S.used=[];
+  try{history.replaceState(null,'','#doc:'+id)}catch{}
+  renderTree();renderLib();renderDoc();room?.presence({entry:ctx(),edit:null,uid}).catch(()=>{});
+  if(db)subs.push(db.collection('rows').where('ref','==',id).onSnapshot(s=>{S.used=[...new Set(s.docs.map(d=>d.data().entryId))];if(S.doc===id)renderUsed()},err));
+}
+function renderDoc(){
+  const d=S.docs.get(S.doc);if(!d){$('#main').innerHTML='<div class="empty"><h1>Item not found</h1><p class="muted">It may have been removed from the library.</p></div>';return}
+  const f=S.folders.get(d.folderId),ro=!canWrite;const fk=document.activeElement?.dataset?.key;
+  const ok=/^[A-Za-z0-9_-]{8,64}$/.test(String(d.a||'')),url=ok?blobUrl(d.a):'';const img=/^image\//.test(d.ty||'');
+  $('#main').innerHTML=`<div class="head"><div class="kindtag"><span>${esc(d.kind==='note'?'Doc':d.kind==='link'?'Link':(String(d.n||'').split('.').pop()||'File').slice(0,4).toUpperCase())}</span></div>
+  <div><div class="crumb">Library / ${esc(f?.name||'')}</div><label class="sr" for="title">Title</label><input id="title" data-key="dtitle" value="${esc(d.title||'')}" placeholder="Untitled" ${ro?'readonly':''}>
+  <div class="meta"><span class="pill draft">${esc(KIND[d.kind]||'')}</span><span class="muted" style="font-size:13px">Updated ${esc(ago(d.updatedAt))} by <span data-uid="${esc(d.updatedBy||'')}">${esc(nm(d.updatedBy))}</span></span></div></div></div>
+  ${ro?`<div class="banner">You are a <b>${esc(role)}</b>: you can read the library but not change it.</div>`:''}
+  <div class="docview">${d.kind==='note'?`<div class="lockable" data-k="dt:${esc(d.id)}"><label class="sr" for="dText">Document text</label><textarea id="dText" data-key="dt:${esc(d.id)}" placeholder="Write the protocol, hazard summary or SOP here…" ${ro?'readonly':''}>${esc(d.text||'')}</textarea></div>`
+   :d.kind==='link'?`<p style="font-size:18px">${/^https:\/\//.test(d.url||'')?`<a href="${esc(d.url)}" target="_blank" rel="noopener" style="color:var(--ink);font-weight:700">${esc(d.url)}</a>`:'No valid address'}</p>`
+   :`<div class="bigprev">${ok&&img?`<img src="${esc(url)}" alt="${esc(d.title||'Image')}">`:`<b>${esc((String(d.n||'').split('.').pop()||'file').toUpperCase())}</b>`}</div><p>${ok?`<a href="${esc(url)}" target="_blank" rel="noopener" style="color:var(--ink);font-weight:700">Open ${esc(d.n||'file')}</a> <span class="muted">· ${esc(fmtSize(d.sz))}</span>`:''}</p>`}</div>
+  ${ro?'':'<div class="tools"><button class="ghost" id="delDoc">Delete from library</button></div>'}
+  <section class="used"><h2>Used in</h2><ol class="chk" id="usedList"></ol></section>`;
+  const ta=$('#dText');if(ta)grow(ta);if(fk){const n=document.querySelector(`[data-key="${CSS.escape(fk)}"]`);n?.focus()}
+  renderUsed();applyLocks();resolveNames([d.updatedBy]);
+}
+function renderUsed(){const ol=$('#usedList');if(!ol)return;
+  ol.innerHTML=S.used.map(id=>S.ents.get(id)).filter(Boolean).map(e=>`<li><button class="ghost" data-open="${esc(e.id)}" style="flex:1;text-align:left">${esc(e.title||'Untitled entry')} <span class="muted">· ${esc(S.nbs.get(e.notebookId)?.name||'')} · ${esc(e.date||'')}</span></button></li>`).join('')||'<li class="muted" style="padding:8px 0">Not linked from any entry yet.</li>'}
+function patchDoc(){const d=S.docs.get(S.doc);if(!d)return renderDoc();
+  for(const [sel,v] of [['#title',d.title||''],['#dText',d.text||'']]){const el=$(sel);if(el&&el!==document.activeElement&&!timers[el.dataset.key]&&el.value!==v){el.value=v;if(el.tagName==='TEXTAREA')grow(el)}}}
+async function delDoc(){const d=S.docs.get(S.doc);if(!d)return;
+  if(!(await ask('Delete from the library?',`"${d.title||'This item'}" is removed for everyone. Links to it in entries will show as removed.`,'','Delete',false)))return;
+  await write('docs/'+d.id,x=>x.delete());if(d.a&&assets)assets.delete(d.a).catch(()=>{});S.doc=null;try{history.replaceState(null,'',location.pathname+location.search)}catch{};renderLib();renderWelcome()}
+let pickBlock=null;
+function openPicker(bid){pickBlock=bid;$('#pickQ').value='';renderPick('');$('#pick').showModal();$('#pickQ').focus()}
+function renderPick(q){q=q.toLowerCase();const box=$('#pickList');const have=new Set(rowsOf(pickBlock).map(r=>r.ref));
+  const ds=[...S.docs.values()].filter(d=>!have.has(d.id)&&(!q||(d.title||'').toLowerCase().includes(q)||(S.folders.get(d.folderId)?.name||'').toLowerCase().includes(q)));
+  box.innerHTML=ds.map(d=>`<button data-linkto="${esc(d.id)}"><span>${esc(d.title||'Untitled')}</span><small>${esc(S.folders.get(d.folderId)?.name||'')} · ${esc(KIND[d.kind]||'')}</small></button>`).join('')||'<p class="muted">Nothing to link. Add items to the library in the sidebar first.</p>'}
+$('#pickQ').addEventListener('input',e=>renderPick(e.target.value));
+function linkDoc(docId){const rs=rowsOf(pickBlock);const r=db.collection('rows').doc();
+  write('rows/'+r.id,d=>d.set({blockId:pickBlock,entryId:S.cur,ref:docId,order:(rs.at(-1)?.order||0)+1,c:{},...stamp()}));
+  logIt(S.cur,`linked "${S.docs.get(docId)?.title||'a library item'}"`);$('#pick').close()}
+
+/* ---------- roles ---------- */
+const ROLE={owner:'Owner',editor:'Editor',reviewer:'Reviewer',spectator:'Spectator'};
+function showRole(){const n=$('#roleName');if(n)n.textContent=ROLE[role]||'Spectator';$('#newNb').style.display=canWrite?'':'none';$('#sync').textContent=!S.loaded?$('#sync').textContent:canWrite?'All changes saved live':role==='reviewer'?'Reviewing':'Read only'}
+function openRoles(){$('#rOwner').textContent=role==='owner'?'As the owner, change someone\'s role with the Share button at the top of the page: give Editor, Contributor (reviewer) or Viewer (spectator) access.':'Only the owner can change roles. Ask them if you need different access.';$('#rdlg').showModal()}
+
+/* ---------- field input ---------- */
+function onInput(el){
+  const k=el.dataset.key;if(!k)return;
+  if(S.doc&&canWrite){if(el.tagName==='TEXTAREA')grow(el);
+    if(k==='dtitle')later(k,()=>write('docs/'+S.doc,d=>d.update({title:el.value,...stamp()})));
+    else if(k.startsWith('dt:'))later(k,()=>write('docs/'+S.doc,d=>d.update({text:el.value,...stamp()})),600);return}
+  if(!S.cur||readOnlyEntry())return;
+  if(el.tagName==='TEXTAREA')grow(el);
+  const [t,a,b]=k.split(':');
+  if(k==='title')later(k,()=>write('entries/'+S.cur,d=>d.update({title:el.value,...stamp()})));
+  else if(k==='exp')later(k,()=>write('entries/'+S.cur,d=>d.update({exp:el.value,...stamp()})));
+  else if(k==='part')write('entries/'+S.cur,d=>d.update({part:el.value,...stamp()}));
+  else if(k==='date')later(k,()=>write('entries/'+S.cur,d=>d.update({date:el.value,...stamp()})),50);
+  else if(k==='tags')later(k,()=>write('entries/'+S.cur,d=>d.update({tags:el.value.split(',').map(s=>s.trim()).filter(Boolean),...stamp()})),700);
+  else if(t==='bt')later(k,()=>write('blocks/'+a,d=>d.update({title:el.value,...stamp()})));
+  else if(t==='tx')later(k,()=>write('blocks/'+a,d=>d.update({text:el.value,...stamp()})),600);
+  else if(t==='ch')later(k,()=>{const bl=S.blocks.get(a);write('blocks/'+a,d=>d.update({columns:(bl.columns||[]).map(c=>c.id===b?{...c,name:el.value}:c),...stamp()}))});
+  else if(t==='cl')later(k,()=>write('rows/'+a,d=>d.update({c:{[b]:el.value},...stamp()})));
+  else if(t==='ct')later(k,()=>write('rows/'+a,d=>d.update({c:{t:el.value},...stamp()})));
+  else if(t==='fc')later(k,()=>write('rows/'+a,d=>d.update({c:{cap:el.value},...stamp()})));
+  else if(t==='cd'){el.closest('li')?.classList.toggle('done',el.checked);write('rows/'+a,d=>d.update({c:{d:el.checked},...stamp()}))}
+}
+const lockKey=k=>{if(!k)return null;const [t,a,b]=k.split(':');return['tx','cl','ct','ch','fc','dt'].includes(t)?k:null};
+document.addEventListener('input',e=>{if(e.target.type!=='checkbox'&&e.target.type!=='date')onInput(e.target)});
+document.addEventListener('change',e=>{if(e.target.type==='checkbox'||e.target.type==='date'||e.target.id==='part')onInput(e.target)});
+document.addEventListener('focusin',e=>{
+  const k=lockKey(e.target.dataset?.key);if(!k)return;
+  const L=locks();if(L[k]){e.target.blur();toast(nm(L[k].id)+' is editing this right now');return}
+  S.editStart=e.target.value;setEdit(k);
+});
+document.addEventListener('focusout',e=>{
+  const k=lockKey(e.target.dataset?.key);if(!k)return;
+  if(timers[k]){clearTimeout(timers[k]);delete timers[k];onInputFlush(e.target)}
+  if(k.startsWith('tx')&&e.target.value!==S.editStart){const b=S.blocks.get(k.split(':')[1]);logIt(S.cur,`edited "${b?.title||'text'}"`)}
+  setEdit(null);
+});
+function onInputFlush(el){const [ty,a,b]=el.dataset.key.split(':');
+  if(ty==='tx')write('blocks/'+a,d=>d.update({text:el.value,...stamp()}));
+  else if(ty==='cl')write('rows/'+a,d=>d.update({c:{[b]:el.value},...stamp()}));
+  else if(ty==='ct')write('rows/'+a,d=>d.update({c:{t:el.value},...stamp()}));
+  else if(ty==='fc')write('rows/'+a,d=>d.update({c:{cap:el.value},...stamp()}));
+  else if(ty==='dt')write('docs/'+a,d=>d.update({text:el.value,...stamp()}));
+  else if(ty==='ch'){const bl=S.blocks.get(a);write('blocks/'+a,d=>d.update({columns:(bl.columns||[]).map(c=>c.id===b?{...c,name:el.value}:c),...stamp()}))}}
+document.addEventListener('keydown',e=>{
+  const k=e.target.dataset?.key;if(!k||!k.startsWith('cl:')||e.key!=='Enter')return;
+  e.preventDefault();const td=e.target.closest('td'),tr=td.parentElement,idx=[...tr.children].indexOf(td);
+  const next=tr.nextElementSibling?.children[idx]?.querySelector('input');
+  if(next)next.focus();else{const bid=blockList().find(b=>rowsOf(b.id).some(r=>r.id===k.split(':')[1]))?.id;if(bid)addRow(bid)}
+});
+document.addEventListener('click',async e=>{
+  const t=e.target.closest('button');if(!t)return;const D=t.dataset;
+  if(D.open){open(D.open);$('#side').classList.remove('open')}
+  else if(D.newent)newEntry(D.newent);
+  else if(D.add)addBlock(D.add);
+  else if(D.addrow)addRow(D.addrow);
+  else if(D.delrow)delRow(D.delrow);
+  else if(D.addcol)addCol(D.addcol);
+  else if(D.delcol)delCol(D.delcol);
+  else if(D.delblk)delBlock(D.delblk);
+  else if(D.up)moveUp(D.up);
+  else if(D.delfile)delFile(D.delfile);
+  else if(D.members)openMembers(D.members);
+  else if(D.doc){openDoc(D.doc);$('#side').classList.remove('open')}
+  else if(D.fold){S.openF.has(D.fold)?S.openF.delete(D.fold):S.openF.add(D.fold);renderLib()}
+  else if(D.newnote)newDoc(D.newnote,'note');
+  else if(D.newlink)newDoc(D.newlink,'link');
+  else if(D.libpick)openPicker(D.libpick);
+  else if(D.linkto)linkDoc(D.linkto);
+  else if(t.id==='newFolder')newFolder();
+  else if(t.id==='delDoc')delDoc();
+  else if(t.id==='revAdd')addReview();
+  else if(t.id==='useTpl'){t.disabled=true;applyTemplate(S.cur,S.ents.get(S.cur)?.blocks||[])}
+  else if(t.id==='roleHelp')openRoles();
+  else if(t.id==='rDone')$('#rdlg').close();
+  else if(t.id==='pickNo')$('#pick').close();
+  else if(t.id==='sign')signEntry();
+  else if(t.id==='witness')witness();
+  else if(t.id==='delEnt')delEntry();
+  else if(t.id==='copyMd'){try{await navigator.clipboard.writeText(md());toast('Entry copied as Markdown')}catch{toast('Copy was blocked by the browser')}}
+  else if(t.id==='newNb')newNotebook();
+  else if(t.id==='menu')$('#side').classList.toggle('open');
+});
+$('#q').addEventListener('input',e=>{S.q=e.target.value.trim();renderTree();renderLib()});
+
+/* ---------- open an entry: subscribe to its blocks, rows and log ---------- */
+function open(id){
+  subs.forEach(u=>u());subs=[];S.cur=id;S.doc=null;S.blocks.clear();S.rows.clear();S.log=[];S.revs=[];sig='';
+  try{history.replaceState(null,'',id?'#'+id:location.pathname+location.search)}catch{}
+  renderTree();renderLib();renderMain();room?.presence({entry:id,edit:null,uid}).catch(()=>{});
+  if(!id||!db)return;
+  const refresh=()=>{if(S.cur===id)renderBlocks(false)};
+  subs.push(db.collection('blocks').where('entryId','==',id).onSnapshot(s=>{S.blocks.clear();s.docs.forEach(d=>S.blocks.set(d.id,{id:d.id,...d.data()}));refresh()},err));
+  subs.push(db.collection('rows').where('entryId','==',id).onSnapshot(s=>{S.rows.clear();s.docs.forEach(d=>S.rows.set(d.id,{id:d.id,...d.data()}));refresh()},err));
+  subs.push(db.collection('log').where('entryId','==',id).orderBy('at','desc').limit(40).onSnapshot(s=>{S.log=s.docs.map(d=>d.data());renderLog()},err));
+  subs.push(db.collection('reviews').where('entryId','==',id).onSnapshot(s=>{S.revs=s.docs.map(d=>d.data()).sort((a,b)=>(a.at||0)-(b.at||0));if(S.cur===id)renderRev()},err));
+}
+function err(e){console.warn(e);if(e?.code==='revoked')$('#sync').textContent='Offline';else toast('Live updates stopped; reopen the page')}
+
+/* ---------- boot ---------- */
+renderWelcome();
+(async()=>{
+  db=await claude.use('db').catch(()=>null);
+  if(!db){role='spectator';canWrite=false;canReview=false;S.loaded=true;showRole();$('#sync').textContent='Sign in to use notebooks';renderWelcome();renderLib();return}
+  user=await claude.use('user').catch(()=>null);
+  if(user){const me=await user.me();uid=me.id;S.myColor=me.color;
+    const [own,ed,w]=await Promise.all([user.isOwner(),user.canEdit(),user.can('data.write')]);
+    role=own?'owner':ed?'editor':w===false?'spectator':'reviewer';canWrite=own||ed;canReview=role!=='spectator'}
+  else{role='spectator';canWrite=false;canReview=false}
+  showRole();
+  const timer=setTimeout(()=>{$('#sync').textContent='Can’t reach the notebook store yet'},10000);
+  db.collection('notebooks').onSnapshot(s=>{S.nbs.clear();s.docs.forEach(d=>S.nbs.set(d.id,{id:d.id,...d.data()}));renderTree();if(S.doc){}else if(!S.cur)renderWelcome();else renderMemChips();if($('#mdlg').open)renderMemList()},err);
+  db.collection('folders').onSnapshot(s=>{S.folders.clear();s.docs.forEach(d=>S.folders.set(d.id,{id:d.id,...d.data()}));S.docVer=(S.docVer||0)+1;renderLib();if(S.doc)renderDoc();else if(S.cur)renderBlocks(false)},err);
+  db.collection('docs').onSnapshot(s=>{S.docs.clear();s.docs.forEach(d=>S.docs.set(d.id,{id:d.id,...d.data()}));S.docVer=(S.docVer||0)+1;renderLib();
+    const h=location.hash.slice(1);if(!S.doc&&!S.cur&&h.startsWith('doc:')&&S.docs.has(h.slice(4))){openDoc(h.slice(4));return}
+    if(S.doc){const ae=document.activeElement;if(ae&&$('#main').contains(ae)&&ae.dataset?.key)patchDoc();else renderDoc()}else if(S.cur)renderBlocks(false)},err);
+  db.collection('entries').onSnapshot(s=>{
+    if(!s.metadata.fromCache){clearTimeout(timer);$('#sync').textContent=canWrite?'All changes saved live':role==='reviewer'?'Reviewing':'Read only'}
+    S.ents.clear();s.docs.forEach(d=>S.ents.set(d.id,{id:d.id,...d.data()}));S.loaded=true;
+    const want=S.cur||location.hash.slice(1);
+    if(want&&!S.doc&&S.ents.has(want)&&S.cur!==want){open(want);return}
+    if(S.cur&&!S.ents.has(S.cur)&&!s.metadata.fromCache){open(null);return}
+    renderTree();if(S.doc){renderUsed();return}
+    if(S.cur){const prev=$('#title');const st=structure();if(prev&&document.activeElement&&document.activeElement!==document.body&&$('#main').contains(document.activeElement)&&st===sig){patchHead()}else renderMain()}else renderWelcome();
+  },err);
+  assets=await claude.use('assets').catch(()=>null);if(assets&&S.cur&&!readOnlyEntry())renderMain();
+  room=await claude.use('room').catch(()=>null);
+  if(room){
+    room.presence({uid,entry:S.cur,edit:null,who:{c:S.myColor,t:Date.now()}}).catch(()=>{});
+    room.onPeers(ch=>{S.peers=ch.peers;renderPeers()},()=>{});
+  }
+})();
+function patchHead(){
+  const e=S.ents.get(S.cur);if(!e)return;
+  const st=[e.status,e.witnessedBy,e.notebookId,canWrite,canReview,e.part||''].join('|');if(S.headKey!==st){renderMain();return}
+  for(const [id,v] of [['title',e.title||''],['exp',e.exp||''],['date',e.date||''],['tags',(e.tags||[]).join(', ')]]){const el=$('#'+id);if(el&&el!==document.activeElement&&!timers[id]&&el.value!==v)el.value=v}
+  renderBlocks(false);
+}
+addEventListener('hashchange',()=>{const id=location.hash.slice(1);if(id.startsWith('doc:')){if(id.slice(4)!==S.doc&&S.docs.has(id.slice(4)))openDoc(id.slice(4))}else if(id&&id!==S.cur&&S.ents.has(id))open(id)});
+setInterval(()=>{if(S.cur&&document.activeElement===document.body)patchValues()},60000);
+}
+</script>
+</body>
+</html>

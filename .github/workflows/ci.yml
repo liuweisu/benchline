@@ -1,0 +1,21 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Check the demo back end parses
+        run: node --check docs/demo-backend.js
+      - name: Check the app's script parses
+        run: node scripts/check-html.mjs app/index.html docs/index.html
+      - name: Check the demo seed is valid JSON
+        run: node -e "JSON.parse(require('fs').readFileSync('docs/seed.json','utf8'))"

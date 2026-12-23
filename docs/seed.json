@@ -1,0 +1,634 @@
+{
+"folders/f_prot": {
+"name": "Protocols",
+"order": 0,
+"createdAt": 1795108161000,
+"updatedAt": 1795108161000,
+"updatedBy": "u_demo_anna"
+},
+"folders/f_sds": {
+"name": "Safety data sheets",
+"order": 1,
+"createdAt": 1795108161000,
+"updatedAt": 1795108161000,
+"updatedBy": "u_demo_anna"
+},
+"folders/f_sop": {
+"name": "SOPs",
+"order": 2,
+"createdAt": 1795108161000,
+"updatedAt": 1795108161000,
+"updatedBy": "u_demo_anna"
+},
+"folders/f_reag": {
+"name": "Reagents & stocks",
+"order": 3,
+"createdAt": 1795108161000,
+"updatedAt": 1795108161000,
+"updatedBy": "u_demo_anna"
+},
+"folders/f_eq": {
+"name": "Equipment",
+"order": 4,
+"createdAt": 1795108161000,
+"updatedAt": 1795108161000,
+"updatedBy": "u_demo_anna"
+},
+"docs/d_pass": {
+"folderId": "f_prot",
+"title": "Liver organoid passaging v3",
+"kind": "note",
+"text": "Demo protocol.\n\n1. Pre-warm basal medium; thaw Matrigel on ice (keep below 10 °C).\n2. Mechanically disrupt domes in cold basal medium and collect in a 15 ml tube.\n3. Spin 200 g, 5 min, 4 °C. Remove supernatant.\n4. Fragment with a P200 pipette (~20 strokes).\n5. Resuspend in Matrigel (70 %) and plate 25 µl domes, split ratio 1:4.\n6. Let domes set 15 min at 37 °C, then add expansion medium.\n\nWork in the class II biosafety cabinet. See SOP \"Biosafety cabinet use (ML-II)\".",
+"url": "",
+"createdAt": 1795540161000,
+"updatedAt": 1795972161000,
+"updatedBy": "u_demo_anna"
+},
+"docs/d_atp": {
+"folderId": "f_prot",
+"title": "CellTiter-Glo 3D ATP viability assay",
+"kind": "note",
+"text": "Demo protocol.\n\n1. Equilibrate plate and reagent to room temperature (30 min).\n2. Add reagent 1:1 to medium volume.\n3. Shake 5 min to lyse domes, incubate 25 min in the dark.\n4. Read luminescence on the plate reader (integration 0.5 s).\n5. Normalise to vehicle control (0 µM) = 100 %.",
+"url": "",
+"createdAt": 1795540162000,
+"updatedAt": 1795972221000,
+"updatedBy": "u_demo_anna"
+},
+"docs/d_rna": {
+"folderId": "f_prot",
+"title": "RNA isolation from organoids (TRIzol)",
+"kind": "note",
+"text": "Demo protocol.\n\n1. Recover organoids from Matrigel with cold cell recovery solution.\n2. Lyse in 500 µl TRIzol (fume hood).\n3. Add 100 µl chloroform, shake, 3 min RT, spin 12,000 g 15 min 4 °C.\n4. Transfer aqueous phase; precipitate with isopropanol.\n5. Wash with 75 % ethanol, air dry, dissolve in RNase-free water.\n6. Check yield and purity on NanoDrop (A260/280 ≈ 2.0).",
+"url": "",
+"createdAt": 1795540163000,
+"updatedAt": 1795972281000,
+"updatedBy": "u_demo_anna"
+},
+"docs/d_sds_apap": {
+"folderId": "f_sds",
+"title": "Acetaminophen (paracetamol) – hazard summary",
+"kind": "note",
+"text": "Demo summary, not an official safety data sheet. Always check the supplier's SDS.\n\nHazard: harmful if swallowed.\nHandling: weigh powder in a ventilated area, avoid dust, wear gloves, lab coat and safety glasses.\nStorage: room temperature, dry, tightly closed.\nWaste: collect solutions as chemical waste.",
+"url": "",
+"createdAt": 1795540164000,
+"updatedAt": 1795972341000,
+"updatedBy": "u_demo_anna"
+},
+"docs/d_sds_trizol": {
+"folderId": "f_sds",
+"title": "TRIzol reagent – hazard summary",
+"kind": "note",
+"text": "Demo summary, not an official safety data sheet. Always check the supplier's SDS.\n\nContains phenol and guanidine thiocyanate: toxic and corrosive.\nAlways work in a fume hood with nitrile gloves, lab coat and eye protection.\nNever mix with bleach or acids: this can release toxic gas.\nWaste: separate TRIzol waste container, see SOP \"Chemical waste disposal\".",
+"url": "",
+"createdAt": 1795540165000,
+"updatedAt": 1795972401000,
+"updatedBy": "u_demo_anna"
+},
+"docs/d_sds_mg": {
+"folderId": "f_sds",
+"title": "Matrigel – handling summary",
+"kind": "note",
+"text": "Demo summary, not an official safety data sheet.\n\nNot classified as hazardous, but of animal origin: handle as biological material.\nKeep on ice; it gels above about 10 °C. Use pre-cooled tips.\nStore aliquots at −20 °C; avoid repeated freeze-thaw.",
+"url": "",
+"createdAt": 1795540166000,
+"updatedAt": 1795972461000,
+"updatedBy": "u_demo_anna"
+},
+"docs/d_sop_bsc": {
+"folderId": "f_sop",
+"title": "Biosafety cabinet use (ML-II)",
+"kind": "note",
+"text": "Demo SOP.\n\n1. Switch on the cabinet 10 min before use; check the airflow alarm.\n2. Wipe surfaces with 70 % ethanol before and after work.\n3. Keep the front grille free; work at least 10 cm inside.\n4. Discard biological waste in the yellow bin; liquids with disinfectant.\n5. Log use in the cabinet logbook.",
+"url": "",
+"createdAt": 1795540167000,
+"updatedAt": 1795972521000,
+"updatedBy": "u_demo_anna"
+},
+"docs/d_sop_waste": {
+"folderId": "f_sop",
+"title": "Chemical waste disposal",
+"kind": "note",
+"text": "Demo SOP.\n\nHalogenated and non-halogenated solvents go in separate cans.\nPhenol / TRIzol waste: dedicated container in the fume hood.\nLabel every container with contents, date and your name.\nFull containers: request pickup via the facility desk.",
+"url": "",
+"createdAt": 1795540168000,
+"updatedAt": 1795972581000,
+"updatedBy": "u_demo_anna"
+},
+"docs/d_stock": {
+"folderId": "f_reag",
+"title": "Acetaminophen stock 1 M in DMSO",
+"kind": "note",
+"text": "Demo stock record.\n\nPrepared: 2026-12-10. 151.16 mg acetaminophen in 1 ml DMSO.\nAliquots: 10 × 50 µl, stored at −20 °C, box B3.\nFinal DMSO in assay ≤ 0.1 %.",
+"url": "",
+"createdAt": 1795540169000,
+"updatedAt": 1795972641000,
+"updatedBy": "u_demo_anna"
+},
+"docs/d_reader": {
+"folderId": "f_eq",
+"title": "Plate reader – booking and settings",
+"kind": "note",
+"text": "Demo equipment note.\n\nBook in the shared calendar, max 2 h per slot.\nLuminescence: integration 0.5 s, no filter, plate type 96-well white.\nExport results as CSV to the group drive.",
+"url": "",
+"createdAt": 1795540170000,
+"updatedAt": 1795972701000,
+"updatedBy": "u_demo_anna"
+},
+"notebooks/nb_demo": {
+"name": "Liver organoid toxicity (demo)",
+"createdBy": "u_demo_anna",
+"createdAt": 1796836161000,
+"members": [
+"u_demo_anna"
+]
+},
+"blocks/b11": {
+"entryId": "e1",
+"type": "text",
+"title": "Aim",
+"createdAt": 1797268161000,
+"text": "Expand line LO-07 (passage 12) and seed 96-well plates for the acetaminophen dose response on Dec 17.",
+"updatedAt": 1797268161000,
+"updatedBy": "u_demo_anna"
+},
+"blocks/b12": {
+"entryId": "e1",
+"type": "links",
+"title": "Protocols & safety data",
+"createdAt": 1797268161001,
+"updatedAt": 1797268161001,
+"updatedBy": "u_demo_anna"
+},
+"rows/r_b12_1": {
+"blockId": "b12",
+"entryId": "e1",
+"order": 1,
+"c": {},
+"updatedAt": 1797268161000,
+"updatedBy": "u_demo_anna",
+"ref": "d_pass"
+},
+"rows/r_b12_2": {
+"blockId": "b12",
+"entryId": "e1",
+"order": 2,
+"c": {},
+"updatedAt": 1797268161000,
+"updatedBy": "u_demo_anna",
+"ref": "d_sds_mg"
+},
+"rows/r_b12_3": {
+"blockId": "b12",
+"entryId": "e1",
+"order": 3,
+"c": {},
+"updatedAt": 1797268161000,
+"updatedBy": "u_demo_anna",
+"ref": "d_sop_bsc"
+},
+"blocks/b13": {
+"entryId": "e1",
+"type": "check",
+"title": "Protocol steps",
+"createdAt": 1797268161002,
+"updatedAt": 1797268161002,
+"updatedBy": "u_demo_anna"
+},
+"rows/r_b13_1": {
+"blockId": "b13",
+"entryId": "e1",
+"order": 1,
+"c": {
+"t": "Thaw Matrigel on ice",
+"d": true
+},
+"updatedAt": 1797268161000,
+"updatedBy": "u_demo_anna"
+},
+"rows/r_b13_2": {
+"blockId": "b13",
+"entryId": "e1",
+"order": 2,
+"c": {
+"t": "Collect and spin domes",
+"d": true
+},
+"updatedAt": 1797268161000,
+"updatedBy": "u_demo_anna"
+},
+"rows/r_b13_3": {
+"blockId": "b13",
+"entryId": "e1",
+"order": 3,
+"c": {
+"t": "Fragment and resuspend (70 % Matrigel)",
+"d": true
+},
+"updatedAt": 1797268161000,
+"updatedBy": "u_demo_anna"
+},
+"rows/r_b13_4": {
+"blockId": "b13",
+"entryId": "e1",
+"order": 4,
+"c": {
+"t": "Plate 3 × 96-well, 10 µl domes",
+"d": true
+},
+"updatedAt": 1797268161000,
+"updatedBy": "u_demo_anna"
+},
+"rows/r_b13_5": {
+"blockId": "b13",
+"entryId": "e1",
+"order": 5,
+"c": {
+"t": "Add expansion medium",
+"d": true
+},
+"updatedAt": 1797268161000,
+"updatedBy": "u_demo_anna"
+},
+"blocks/b21": {
+"entryId": "e2",
+"type": "text",
+"title": "Aim & setup",
+"createdAt": 1797527361000,
+"text": "Measure viability of LO-07 organoids after 72 h exposure to acetaminophen (0–10 mM). Vehicle: 0.1 % DMSO. Triplicate wells per dose.",
+"updatedAt": 1797527361000,
+"updatedBy": "u_demo_anna"
+},
+"blocks/b22": {
+"entryId": "e2",
+"type": "links",
+"title": "Protocols & safety data",
+"createdAt": 1797527361001,
+"updatedAt": 1797527361001,
+"updatedBy": "u_demo_anna"
+},
+"rows/r_b22_1": {
+"blockId": "b22",
+"entryId": "e2",
+"order": 1,
+"c": {},
+"updatedAt": 1797527361000,
+"updatedBy": "u_demo_anna",
+"ref": "d_atp"
+},
+"rows/r_b22_2": {
+"blockId": "b22",
+"entryId": "e2",
+"order": 2,
+"c": {},
+"updatedAt": 1797527361000,
+"updatedBy": "u_demo_anna",
+"ref": "d_sds_apap"
+},
+"rows/r_b22_3": {
+"blockId": "b22",
+"entryId": "e2",
+"order": 3,
+"c": {},
+"updatedAt": 1797527361000,
+"updatedBy": "u_demo_anna",
+"ref": "d_stock"
+},
+"rows/r_b22_4": {
+"blockId": "b22",
+"entryId": "e2",
+"order": 4,
+"c": {},
+"updatedAt": 1797527361000,
+"updatedBy": "u_demo_anna",
+"ref": "d_reader"
+},
+"blocks/b23": {
+"entryId": "e2",
+"type": "table",
+"title": "Results day 3 (synthetic demo data)",
+"createdAt": 1797527361002,
+"columns": [
+{
+"id": "a",
+"name": "Dose (mM)"
+},
+{
+"id": "b",
+"name": "RLU mean"
+},
+{
+"id": "c",
+"name": "SD"
+},
+{
+"id": "d",
+"name": "Viability (%)"
+}
+],
+"updatedAt": 1797527361002,
+"updatedBy": "u_demo_anna"
+},
+"rows/r_b23_1": {
+"blockId": "b23",
+"entryId": "e2",
+"order": 1,
+"c": {
+"a": "0",
+"b": "48 210",
+"c": "2 130",
+"d": "100"
+},
+"updatedAt": 1797527361000,
+"updatedBy": "u_demo_anna"
+},
+"rows/r_b23_2": {
+"blockId": "b23",
+"entryId": "e2",
+"order": 2,
+"c": {
+"a": "0.5",
+"b": "46 900",
+"c": "1 870",
+"d": "97"
+},
+"updatedAt": 1797527361000,
+"updatedBy": "u_demo_anna"
+},
+"rows/r_b23_3": {
+"blockId": "b23",
+"entryId": "e2",
+"order": 3,
+"c": {
+"a": "1",
+"b": "44 050",
+"c": "2 410",
+"d": "91"
+},
+"updatedAt": 1797527361000,
+"updatedBy": "u_demo_anna"
+},
+"rows/r_b23_4": {
+"blockId": "b23",
+"entryId": "e2",
+"order": 4,
+"c": {
+"a": "2.5",
+"b": "37 600",
+"c": "2 980",
+"d": "78"
+},
+"updatedAt": 1797527361000,
+"updatedBy": "u_demo_anna"
+},
+"rows/r_b23_5": {
+"blockId": "b23",
+"entryId": "e2",
+"order": 5,
+"c": {
+"a": "5",
+"b": "24 300",
+"c": "1 650",
+"d": "50"
+},
+"updatedAt": 1797527361000,
+"updatedBy": "u_demo_anna"
+},
+"rows/r_b23_6": {
+"blockId": "b23",
+"entryId": "e2",
+"order": 6,
+"c": {
+"a": "10",
+"b": "9 850",
+"c": "1 120",
+"d": "20"
+},
+"updatedAt": 1797527361000,
+"updatedBy": "u_demo_anna"
+},
+"blocks/b24": {
+"entryId": "e2",
+"type": "check",
+"title": "To do",
+"createdAt": 1797527361003,
+"updatedAt": 1797527361003,
+"updatedBy": "u_demo_anna"
+},
+"rows/r_b24_1": {
+"blockId": "b24",
+"entryId": "e2",
+"order": 1,
+"c": {
+"t": "Fit dose-response curve (IC50)",
+"d": false
+},
+"updatedAt": 1797527361000,
+"updatedBy": "u_demo_anna"
+},
+"rows/r_b24_2": {
+"blockId": "b24",
+"entryId": "e2",
+"order": 2,
+"c": {
+"t": "Check DMSO-only wells",
+"d": true
+},
+"updatedAt": 1797527361000,
+"updatedBy": "u_demo_anna"
+},
+"rows/r_b24_3": {
+"blockId": "b24",
+"entryId": "e2",
+"order": 3,
+"c": {
+"t": "Repeat with second line LO-09",
+"d": false
+},
+"updatedAt": 1797527361000,
+"updatedBy": "u_demo_anna"
+},
+"blocks/b31": {
+"entryId": "e3",
+"type": "text",
+"title": "Notes",
+"createdAt": 1797613761000,
+"text": "Harvested organoids from the 0, 1 and 5 mM wells (pooled triplicates) for CYP2E1 and stress-gene qPCR.",
+"updatedAt": 1797613761000,
+"updatedBy": "u_demo_anna"
+},
+"blocks/b32": {
+"entryId": "e3",
+"type": "links",
+"title": "Protocols & safety data",
+"createdAt": 1797613761001,
+"updatedAt": 1797613761001,
+"updatedBy": "u_demo_anna"
+},
+"rows/r_b32_1": {
+"blockId": "b32",
+"entryId": "e3",
+"order": 1,
+"c": {},
+"updatedAt": 1797613761000,
+"updatedBy": "u_demo_anna",
+"ref": "d_rna"
+},
+"rows/r_b32_2": {
+"blockId": "b32",
+"entryId": "e3",
+"order": 2,
+"c": {},
+"updatedAt": 1797613761000,
+"updatedBy": "u_demo_anna",
+"ref": "d_sds_trizol"
+},
+"rows/r_b32_3": {
+"blockId": "b32",
+"entryId": "e3",
+"order": 3,
+"c": {},
+"updatedAt": 1797613761000,
+"updatedBy": "u_demo_anna",
+"ref": "d_sop_waste"
+},
+"blocks/b33": {
+"entryId": "e3",
+"type": "table",
+"title": "RNA yield",
+"createdAt": 1797613761002,
+"columns": [
+{
+"id": "a",
+"name": "Sample"
+},
+{
+"id": "b",
+"name": "ng/µl"
+},
+{
+"id": "c",
+"name": "A260/280"
+}
+],
+"updatedAt": 1797613761002,
+"updatedBy": "u_demo_anna"
+},
+"rows/r_b33_1": {
+"blockId": "b33",
+"entryId": "e3",
+"order": 1,
+"c": {
+"a": "0 mM",
+"b": "212",
+"c": "2.02"
+},
+"updatedAt": 1797613761000,
+"updatedBy": "u_demo_anna"
+},
+"rows/r_b33_2": {
+"blockId": "b33",
+"entryId": "e3",
+"order": 2,
+"c": {
+"a": "1 mM",
+"b": "187",
+"c": "2.01"
+},
+"updatedAt": 1797613761000,
+"updatedBy": "u_demo_anna"
+},
+"rows/r_b33_3": {
+"blockId": "b33",
+"entryId": "e3",
+"order": 3,
+"c": {
+"a": "5 mM",
+"b": "95",
+"c": "1.96"
+},
+"updatedAt": 1797613761000,
+"updatedBy": "u_demo_anna"
+},
+"entries/e1": {
+"notebookId": "nb_demo",
+"title": "Passage 12 and seeding for dose response",
+"date": "2026-12-14",
+"authorId": "u_demo_anna",
+"tags": [
+"organoid",
+"passaging"
+],
+"status": "signed",
+"blocks": [
+"b11",
+"b12",
+"b13"
+],
+"updatedAt": 1797268166000,
+"updatedBy": "u_demo_anna",
+"signedBy": "u_demo_anna",
+"signedAt": 1797282561000
+},
+"log/l_e1_1": {
+"entryId": "e1",
+"what": "created this entry",
+"at": 1797268161000,
+"by": "u_demo_anna"
+},
+"entries/e2": {
+"notebookId": "nb_demo",
+"title": "Acetaminophen dose response, day 3 ATP",
+"date": "2026-12-17",
+"authorId": "u_demo_anna",
+"tags": [
+"organoid",
+"ATP",
+"acetaminophen"
+],
+"status": "draft",
+"blocks": [
+"b21",
+"b22",
+"b23",
+"b24"
+],
+"updatedAt": 1797527366000,
+"updatedBy": "u_demo_anna"
+},
+"log/l_e2_1": {
+"entryId": "e2",
+"what": "created this entry",
+"at": 1797527361000,
+"by": "u_demo_anna"
+},
+"entries/e3": {
+"notebookId": "nb_demo",
+"title": "RNA isolation for qPCR",
+"date": "2026-12-18",
+"authorId": "u_demo_anna",
+"tags": [
+"RNA",
+"qPCR"
+],
+"status": "draft",
+"blocks": [
+"b31",
+"b32",
+"b33"
+],
+"updatedAt": 1797613766000,
+"updatedBy": "u_demo_anna"
+},
+"log/l_e3_1": {
+"entryId": "e3",
+"what": "created this entry",
+"at": 1797613761000,
+"by": "u_demo_anna"
+},
+"log/l_e1_2": {
+"entryId": "e1",
+"what": "signed this entry",
+"at": 1797282561000,
+"by": "u_demo_anna"
+}
+}
